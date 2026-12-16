@@ -52,6 +52,11 @@ to displace.
 
 See [`canton/BUSINESS_BRIEF.md`](canton/BUSINESS_BRIEF.md) for ICP, SoR thesis, and pilot plan.
 
+> Public Cardano eUTXO milestone settlement lives in **ProofRail**
+> ([proofrail.pages.dev](https://proofrail.pages.dev) ·
+> [github.com/sneldao/proofrail](https://github.com/sneldao/proofrail)) —
+> same proof-gated milestone thesis, same operator-console model.
+
 ## OKX.AI Agent Service Provider
 
 Weft is packaged as an **Agent Service Provider (ASP)** on [OKX.AI](https://okx.ai). It exposes deterministic milestone verification as hireable agent services in two modes:

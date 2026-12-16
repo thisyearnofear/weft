@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Settlement rail protocol — EVM and Canton adapters implement this interface."""
+"""Settlement rail protocol — EVM, Canton and ProofRail (Cardano) adapters implement this interface."""
 
 from __future__ import annotations
 
@@ -47,10 +47,12 @@ class SettlementRail(Protocol):
 
 
 def get_settlement_rail_name() -> str:
-    """Return configured rail: evm (default) or canton."""
+    """Return configured rail: evm (default), canton, or proofrail."""
     raw = (os.environ.get("WEFT_SETTLEMENT_RAIL") or "evm").strip().lower()
     if raw in ("canton", "daml"):
         return "canton"
+    if raw in ("proofrail", "cardano"):
+        return "proofrail"
     return "evm"
 
 
@@ -58,13 +60,17 @@ def get_settlement_rail() -> SettlementRail:
     """
     Factory for the active settlement rail.
 
-    WEFT_SETTLEMENT_RAIL=evm|canton (default: evm)
+    WEFT_SETTLEMENT_RAIL=evm|canton|proofrail (default: evm)
     """
     rail = get_settlement_rail_name()
     if rail == "canton":
         from .canton_client import CantonSettlement
 
         return CantonSettlement.from_env()
+    if rail == "proofrail":
+        from .proofrail_settlement import ProofRailSettlement
+
+        return ProofRailSettlement.from_env()
     from .evm_settlement import EvmSettlement
 
     return EvmSettlement.from_env()
