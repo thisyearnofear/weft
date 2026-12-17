@@ -29,7 +29,7 @@ from .domain.models import (
 )
 
 DEFAULT_KOIOS_URL = "https://preprod.koios.rest/api/v1"
-DEFAULT_SCRIPT_ADDRESS = "addr_test1wr4fxdnghvnn6eekrnc6w2gn5v46uqw3h5str4tt4jt75ksgmwjxr"
+DEFAULT_SCRIPT_ADDRESS = "addr_test1wryxpyy339aar3mkackl0klhva72j2tln4e85vqqeavk4agd2cc45"
 
 _TX_HASH_RE = re.compile(r"attestation aboard:\s*([0-9a-fA-F]{64})")
 _ENTERPRISE_RE = re.compile(r"at enterprise address:\s*(\S+)")
@@ -58,13 +58,15 @@ def _credential_hash(cred: Any) -> str:
 
 
 def _decode_escrow_datum(value: Any) -> Optional[Dict[str, Any]]:
-    """Inline EscrowDatum: constr 0, [sponsor, attestor, subject_id, payouts, deadline]."""
+    """Inline EscrowDatum: constr 0, [sponsor, attestor, subject_id, payouts,
+    deadline] (v1, 5 fields) or [.., deadline, fee] (v2, 6 fields) where fee is
+    Option<FeeConfig>: constr 0 [constr 0 [cred, bps]] = Some, constr 1 = None."""
     if not isinstance(value, dict) or value.get("constructor") != 0:
         return None
     fields = value.get("fields")
-    if not isinstance(fields, list) or len(fields) != 5:
+    if not isinstance(fields, list) or len(fields) not in (5, 6):
         return None
-    sponsor, attestor, subject, payouts, deadline = fields
+    sponsor, attestor, subject, payouts, deadline = fields[:5]
     if not isinstance(subject, dict) or not isinstance(deadline, dict):
         return None
     payout_list = payouts.get("list") if isinstance(payouts, dict) else None
@@ -74,12 +76,32 @@ def _decode_escrow_datum(value: Any) -> Optional[Dict[str, Any]]:
         pf = first.get("fields") if isinstance(first, dict) else None
         if isinstance(pf, list) and len(pf) >= 2:
             beneficiary = _credential_hash(pf[1])
+    fee = None
+    if len(fields) == 6:
+        opt = fields[5]
+        if not isinstance(opt, dict):
+            return None
+        if opt.get("constructor") == 0:
+            ofields = opt.get("fields")
+            inner = ofields[0] if isinstance(ofields, list) and ofields else None
+            if not isinstance(inner, dict):
+                return None
+            ifields = inner.get("fields")
+            if not isinstance(ifields, list) or len(ifields) != 2:
+                return None
+            bps = ifields[1]
+            if not isinstance(bps, dict):
+                return None
+            fee = {"recipient": _credential_hash(ifields[0]), "bps": int(bps.get("int", 0))}
+        elif opt.get("constructor") != 1:
+            return None
     return {
         "sponsor": _credential_hash(sponsor),
         "attestor": attestor.get("bytes", "") if isinstance(attestor, dict) else "",
         "subject_id": _hex_to_str(subject.get("bytes", "")),
         "beneficiary": beneficiary,
         "deadline_ms": int(deadline.get("int", 0)),
+        "fee": fee,
     }
 
 

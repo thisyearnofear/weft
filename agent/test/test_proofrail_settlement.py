@@ -7,10 +7,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from agent.lib.domain.models import MilestoneStatus, VerdictPayload
-from agent.lib.proofrail_settlement import ProofRailSettlement
+from agent.lib.proofrail_settlement import ProofRailSettlement, _decode_escrow_datum
 from agent.lib.settlement import SettlementRail, get_settlement_rail
 
-SCRIPT = "addr_test1wr4fxdnghvnn6eekrnc6w2gn5v46uqw3h5str4tt4jt75ksgmwjxr"
+SCRIPT = "addr_test1wryxpyy339aar3mkackl0klhva72j2tln4e85vqqeavk4agd2cc45"
 
 
 def _hex(s: str) -> str:
@@ -37,6 +37,25 @@ def _escrow_datum(subject: str, deadline_ms: int) -> dict:
             {"int": deadline_ms},
         ],
     }
+
+
+def _escrow_datum_v2(subject: str, deadline_ms: int, fee: dict | None = None) -> dict:
+    d = _escrow_datum(subject, deadline_ms)
+    if fee is None:
+        d["fields"].append({"constructor": 1, "fields": []})
+    else:
+        d["fields"].append(
+            {
+                "constructor": 0,
+                "fields": [
+                    {
+                        "constructor": 0,
+                        "fields": [_key_cred(fee["hash"]), {"int": fee["bps"]}],
+                    }
+                ],
+            }
+        )
+    return d
 
 
 def _attestation_datum(subject: str, outcome: str) -> dict:
@@ -167,6 +186,35 @@ class TestReadMilestone:
         assert vm.status == MilestoneStatus.REFUNDED
         assert vm.finalized is True and vm.verified is False and vm.released is False
         assert vm.verified_votes == 0
+
+    def test_live_utxo_v2_datum(self):
+        rail = ProofRailSettlement(script_address=SCRIPT)
+        utxo = _live_utxo("grant-m2-tranche")
+        utxo["inline_datum"]["value"] = _escrow_datum_v2(
+            "grant-m2-tranche", 1_900_000_000_000, {"hash": "fee9" * 7, "bps": 100}
+        )
+
+        def post(endpoint, payload):
+            assert endpoint == "/address_utxos"
+            return [utxo]
+
+        rail._post = post  # type: ignore[attr-defined]
+        vm = rail.read_milestone("grant-m2-tranche")
+        assert vm is not None
+        assert vm.milestone_id == "grant-m2-tranche"
+        assert vm.status == MilestoneStatus.FUNDED
+
+    def test_decode_escrow_datum_v2(self):
+        some = _escrow_datum_v2("s", 123, {"hash": "fee9" * 7, "bps": 100})
+        d = _decode_escrow_datum(some)
+        assert d is not None
+        assert d["fee"] == {"recipient": "fee9" * 7, "bps": 100}
+        none = _escrow_datum_v2("s", 123)
+        d = _decode_escrow_datum(none)
+        assert d is not None and d["fee"] is None
+        v1 = _escrow_datum("s", 123)
+        d = _decode_escrow_datum(v1)
+        assert d is not None and d["fee"] is None
 
     def test_missing(self):
         rail = _rail_with({"/address_utxos": [], "/address_txs": [], "/tx_info": []})
