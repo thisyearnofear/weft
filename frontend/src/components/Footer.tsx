@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./Footer.module.css";
+import { PersidianLinks } from "./PersidianLinks";
 
 /**
  * Footer — product surfaces lean institutional; builder/testnet wedge under Developers.
@@ -41,6 +42,7 @@ export function Footer() {
             Milestone release for program offices — agents verify checkable
             deliverables; Canton settles privately.
           </p>
+          <PersidianLinks current="weft" enquiry="Discuss a grant pilot" />
         </div>
 
         <div className={styles.groups}>
