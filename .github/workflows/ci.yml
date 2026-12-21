@@ -70,6 +70,8 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_DEFAULT_CHAIN: sepolia
+          # Prerender only. Production gets its public project ID from Vercel.
+          NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: qa-placeholder-id
 
   agent:
     name: Python Tests
