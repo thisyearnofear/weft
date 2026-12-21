@@ -3,9 +3,6 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   output: 'standalone',
   compress: true,
-  experimental: {
-    viewTransition: true,
-  },
   // The observability demo route shells out to a Python script located by an
   // env-var path. Exclude that route's trace from pulling in the whole repo.
   outputFileTracingExcludes: {
