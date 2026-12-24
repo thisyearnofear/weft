@@ -584,8 +584,9 @@ async function main() {
 }
 
 main().catch((error) => {
-  state.result = 'failed';
-  state.error = error instanceof Error ? error.message : String(error);
+  const message = error instanceof Error ? error.message : String(error);
+  state.result = message.includes('GATEWAY_CIPHERTEXT_NOT_READY') ? 'blocked-gateway' : 'failed';
+  state.error = message;
   saveState();
   console.error(error);
   process.exitCode = 1;

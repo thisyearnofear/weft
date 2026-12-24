@@ -187,7 +187,7 @@
     "finalized": true,
     "finalEvidenceRoot": "0xa7d355d70c79c72ef908d19ef7eda0dfe2fe06f81054f0ed2ec566cd5af07f47"
   },
-  "result": "failed",
+  "result": "blocked-gateway",
   "publicDecryption": {
     "abiEncodedClearValues": "0x0000000000000000000000000000000000000000000000000000000000000001",
     "decryptionProofBytes": 1044

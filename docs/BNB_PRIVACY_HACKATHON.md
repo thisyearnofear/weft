@@ -55,7 +55,8 @@ Verification already captured:
 - `docs/evidence/bnb-forge-test.log` — 12/12 Foundry tests passing;
 - `docs/evidence/bnb-browser-sdk-check.json` — production browser encryption generated a contract-ready ciphertext and 230-byte input proof (462 hex characters);
 - `docs/evidence/bnb-payroll-create-production.png`, `docs/evidence/bnb-payroll-cockpit-production.png` and `docs/evidence/bnb-payroll-cockpit-mobile.png` — first production UI captures;
-- `docs/evidence/bnb-sealed-payroll-e2e.json` — live create/mint/wrap/operator/fund/ACL-grant/three-verifier ballot transactions through finalization;
+- `docs/evidence/bnb-sealed-payroll-e2e.json` — positive path: live create/mint/wrap/operator/fund/ACL-grant/three-verifier ballot transactions, KMS proof confirmation and encrypted payout release; recipient balance decryption is the remaining catch-up step;
+- `docs/evidence/bnb-sealed-payroll-e2e-negative.json` — negative path: live create/mint/wrap/operator/fund/ACL-grant/three-verifier ballot transactions through finalization; public verdict proof and encrypted refund are waiting on the same gateway catch-up;
 - `docs/evidence/bnb-gateway-readiness-diagnostic.json` — gateway ciphertext-commit evidence for the current external blocker;
 - GitHub Actions run `51668504097` — the dedicated `BNB Payroll Contract Tests` job (job `159714771877`) and `Frontend (types, lint, build)` job (job `159714771886`) both pass from a fresh checkout. Broader legacy-repo jobs still have unrelated pre-existing failures.
 
@@ -64,7 +65,7 @@ Important infrastructure finding: the browser encrypt worker must be self-hosted
 Without that header Chromium kills the dedicated worker before ready and the SDK falls back to
 main-thread encryption. The production standalone build now passes this check with no fallback warning.
 
-### Current external blocker
+### Gateway outage, recovery, and settlement checkpoint
 
 The fully finalized rehearsal milestone is:
 
@@ -72,23 +73,26 @@ The fully finalized rehearsal milestone is:
 - final verdict handle `0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000`
 - finalizing BSC transaction `0x3494cc2fac0fe7ecd893adf4adfccca7ddbec5c8c318ba4500c51c2f538104c1`
 
-Its ACL/public-decryptability logs are present on BSC, but the relayer still returns
-`readiness_check_timed_out` because only one coprocessor has submitted the ciphertext material to
-the gateway. The fast coprocessor committed those materials seconds after the host transactions,
-but no second/third coprocessor had done so hours later. The host InputVerifier reports a 3-of-5
-coprocessor threshold. A scan of gateway blocks 40,690,000–40,737,870 found 120,573
-`AddCiphertextMaterial` events across 104,243 handles, with lagging coprocessors catching up in
-bursts; see `docs/evidence/bnb-coprocessor-lag-analysis.json` and
-`docs/evidence/bnb-coprocessor-window-scan.json`. A later cohort scan
-(`docs/evidence/bnb-coprocessor-cohort-analysis.json`) makes the backlog case stronger: among 3,493
-handles first committed in the same gateway cohort as the rehearsal ciphertexts, 3,362 still had only
-one coprocessor submission and only 131 had consensus by gateway block 40,789,278, even though all
-five coprocessor sender addresses were active in a recent 2,000-block window. This is strong evidence
-of broad coprocessor congestion/queueing rather than a defect unique to the payroll handles, but it is
-still not proof that no integration fault exists. Do not redesign contract logic around this until the
-gateway scan either reaches consensus or Zama support confirms an integration fault.
-`node scripts/bnb/check-gateway-readiness.mjs` prints the current per-handle coprocessor submissions;
-add `--watch` for a resumable readiness monitor.
+The outage evidence remains important operationally: ciphertexts created during the 2026-12-24 BSC
+testnet incident initially had only one coprocessor submission, and the relayer returned
+`readiness_check_timed_out`. Cohort evidence is preserved in `docs/evidence/bnb-coprocessor-lag-analysis.json`,
+`docs/evidence/bnb-coprocessor-window-scan.json`, and `docs/evidence/bnb-coprocessor-cohort-analysis.json`.
+`node scripts/bnb/check-gateway-readiness.mjs` prints current per-handle coprocessor submissions; add
+`--watch` for a resumable readiness monitor.
+
+Recovery checkpoint at 2026-12-24 22:20 UTC:
+
+- `verifiedVotes`, `weightedTally`, and `finalVerdict` reached three distinct coprocessor submissions
+  and `AddCiphertextMaterialConsensus` around gateway blocks 40,796,486–40,797,538.
+- KMS public decryption returned the final boolean `true` with a 1,044-byte decryption proof.
+- `confirmResult` succeeded: [0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17](https://testnet.bscscan.com/tx/0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17).
+- encrypted payout release succeeded: [0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111](https://testnet.bscscan.com/tx/0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111).
+- the post-release recipient balance handles are newer ciphertexts and still need gateway consensus
+  before permit-gated recipient decryption can complete; the resumable script intentionally stops there
+  rather than treating infrastructure latency as a contract failure.
+- the original pre-release escrow handle still shows one submission in the catch-up scan. Do not
+  redesign contract logic around that until Zama clarifies whether input-era handles are replayed by
+  the same catch-up window as later computed handles.
 
 The rehearsal runner is resumable and env-key only. Positive settlement is the default; the negative
 refund branch uses a separate evidence artifact:
@@ -102,9 +106,11 @@ The negative scenario uses two low-confidence yes ballots and one high-confidenc
 combination deliberately exercises ballot-inflation resistance: encrypted binary yes count can pass
 while the confidence-weighted threshold still fails, producing the encrypted refund path.
 
-### Zama support escalation packet
+### Original Zama support escalation packet
 
-If consensus still has not formed, send this concise packet to Zama support/Discord rather than a vague
+This packet is preserved as incident evidence. It was accurate while consensus was missing; the
+recovery checkpoint above is the current state. If a similar outage recurs, send a concise packet like
+this to Zama support/Discord rather than a vague
 “decryption does not work” report:
 
 ```text
@@ -587,7 +593,11 @@ These are outside the codebase and should happen now, not at the end:
 3. Test USDCMock/cUSDCMock inventory for sponsor and recipient wallets.
 4. Decide which existing wallets represent sponsor, builder, collaborator and three verifier agents; record only public addresses in docs.
 5. Confirm the normal Vercel production deployment path for Weft and Fourcast before video day.
-   2026-12-24 finding: pushing `main` did not create a Vercel deployment for `weft.persidian.com`;
-   the browser-authenticated `snel` Vercel team contains neither a `weft` project nor the
-   `persidian.com` domain. The correct project is likely under another Vercel account/team or the git
-   integration is disconnected. This must be fixed before public judge validation.
+   2026-12-24 resolution for Weft: the correct project is under the `papas-projects-5b188431`
+   Vercel team, with `weft.persidian.com` verified, root directory `frontend`, and git connected to
+   `thisyearnofear/weft`. Pushing commit `401cd83` to `main` automatically produced a ready production
+   deployment in 1m 14s. Production checks passed for `/confidential/payroll` (200,
+   `Cross-Origin-Embedder-Policy: require-corp`) and `/zama-v14/encrypt.worker.js` (200,
+   `application/javascript`, COEP plus `Cross-Origin-Resource-Policy: same-origin`); the live
+   milestone page renders the released positive rehearsal state with `crossOriginIsolated=true`.
+   Fourcast still needs its own deployment-path check before its video day.
