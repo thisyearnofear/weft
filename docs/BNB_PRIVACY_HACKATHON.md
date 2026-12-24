@@ -136,6 +136,12 @@ integration parameter in these ciphertexts? Is there a supported way to trigger/
 Do not paste private keys, plaintext sponsor financial data, or verifier plaintext choices beyond the
 rehearsal values already intentionally disclosed in the public artifact.
 
+2026-12-24 escalation status: posted as an independent confirmation on Zama SDK issue
+[#1158](https://github.com/zama-ai/sdk/issues/1158#issuecomment-8047203171), which reports the same
+BSC testnet ciphertext-readiness outage from Zama's own cUSDCMock. Discord tech-support is read-only
+for new members and directs developers to the forum/GitHub support path, so the GitHub issue is now
+the canonical escalation thread to watch.
+
 ## Contract design
 
 New additive contract: `WeftSealedPayroll.sol`
