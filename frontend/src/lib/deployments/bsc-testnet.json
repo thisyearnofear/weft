@@ -1,0 +1,36 @@
+{
+  "chainId": 97,
+  "network": "BNB Smart Chain testnet",
+  "deployedAt": "2026-12-24",
+  "deployer": "0x0a411F7341999a763d642422eC14817b5186A8D7",
+  "contracts": {
+    "VerifierRegistry": {
+      "address": "0x4621743B127978B0c4c9950c1d2696954c27610b",
+      "deploymentTx": "0xbea4e459e8c3d98e90c1f817217b5f7a79166da843c39354b444a03f3d24962f",
+      "sourcify": "verified-match"
+    },
+    "WeftSealedPayroll": {
+      "address": "0xaF946Fdbe5005f19da1842f683b4D2227B34964E",
+      "deploymentTx": "0x8667cd3ff14ce25cd7d9bc9185c9ba62ca6424019153c0aa24b9bae7f58ee309",
+      "sourcify": "verified-match"
+    },
+    "cUSDCMock": {
+      "address": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+      "official": true
+    },
+    "USDCMock": {
+      "address": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+      "official": true
+    }
+  },
+  "verifiers": [
+    "0xa6612cffb850A1A0D9D07357123fb5056e81e951",
+    "0x52D747E7Cb9093bB9B8D974468BbA44433F9a40A",
+    "0xC2FD5ed6e886dD433f8345e7A6da78e3cE31A6De"
+  ],
+  "verifierRegistrationTxs": [
+    "0xa5f1c0d6da36f9dea15e762a9c566acbfbe72f4bc13411c5d92ae3b9d2376855",
+    "0xa4e44a11021ead3abcabc4f1b5141a2b2163d6bc3382278663d47bb8b7481261",
+    "0x63e253bea1abadafbc6736c497d7eb25eda0f68e49800892ac3ef56c96581514"
+  ]
+}

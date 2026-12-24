@@ -78,6 +78,9 @@ deployments/
 # BNB payroll deployment metadata is canonical hackathon evidence, not a generated Hardhat artifact.
 !contracts-bnb/deployments/
 !contracts-bnb/deployments/*.json
+# The frontend bundles its own copy because Vercel builds the frontend as a self-contained app.
+!frontend/src/lib/deployments/
+!frontend/src/lib/deployments/*.json
 
 # Deploy outputs
 scripts/deployed-addresses.json
