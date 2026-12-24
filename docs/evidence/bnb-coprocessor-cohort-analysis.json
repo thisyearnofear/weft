@@ -1,0 +1,472 @@
+{
+  "latest": 40789278,
+  "cohortStart": 40724500,
+  "cohortEnd": 40726000,
+  "cohortHandles": 3493,
+  "rowsConsensus": 131,
+  "rowsThreePlus": 68,
+  "rowsOneOnly": 3362,
+  "groups": {
+    "610000": {
+      "handles": 357,
+      "consensus": 34,
+      "threePlus": 20,
+      "oneOnly": 323,
+      "examples": [
+        {
+          "h": "0xa1023a142b8b121e6fd8bb62ed220c28f486d60048ff00000000000000610000",
+          "first": 40724501,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610000"
+        },
+        {
+          "h": "0x6a9f9009cf871ec6bf6314a29953112dc704bd4afeff00000000000000610000",
+          "first": 40724501,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610000"
+        },
+        {
+          "h": "0x1beaa7bfdcb1cc67668e41754b3fe74f2bcccb0818ff00000000000000610000",
+          "first": 40724501,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610000"
+        },
+        {
+          "h": "0x8dc3a06180fc020dcb95df2bb83c0834cc1a02cb52ff00000000000000610000",
+          "first": 40724502,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610000"
+        },
+        {
+          "h": "0x8fd87d9bc63751c8e36a9e108fa161169e4828210cff00000000000000610000",
+          "first": 40724503,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610000"
+        }
+      ]
+    },
+    "610200": {
+      "handles": 229,
+      "consensus": 2,
+      "threePlus": 2,
+      "oneOnly": 227,
+      "examples": [
+        {
+          "h": "0x1deae83fcc254a7da65b844e2e96559153dcfe25f9ff00000000000000610200",
+          "first": 40724655,
+          "events": 3,
+          "senders": 3,
+          "consensus": 1,
+          "suffix": "610200"
+        },
+        {
+          "h": "0x55d36525b0400005a5b61b8efa56f77df6afb8c079ff00000000000000610200",
+          "first": 40724676,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610200"
+        },
+        {
+          "h": "0xb44999dd68d95a105f6e33afd319b75ecfdc46aa5aff00000000000000610200",
+          "first": 40724706,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610200"
+        },
+        {
+          "h": "0x4d9dd51d438aa7ec70845aaca72d76d6bf41d23412ff00000000000000610200",
+          "first": 40724707,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610200"
+        },
+        {
+          "h": "0x722d0853bd4de626bc659f3f4f4e0f494d0450797eff00000000000000610200",
+          "first": 40724707,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610200"
+        }
+      ]
+    },
+    "610300": {
+      "handles": 35,
+      "consensus": 0,
+      "threePlus": 0,
+      "oneOnly": 35,
+      "examples": [
+        {
+          "h": "0x6932ac97f7b45250d2fc9b40b7bf196ba6e205a45c0200000000000000610300",
+          "first": 40724649,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610300"
+        },
+        {
+          "h": "0xa2380e5e8deec8ddfebe4ac9fba0871534a0cd1e9c0300000000000000610300",
+          "first": 40724651,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610300"
+        },
+        {
+          "h": "0x6756ab826b21dc5159db08e46623a6a6e5d7170ae00300000000000000610300",
+          "first": 40724744,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610300"
+        },
+        {
+          "h": "0xf3c2cb7303c182d0f826eb931bbbb220bc7c5646bb0200000000000000610300",
+          "first": 40724744,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610300"
+        },
+        {
+          "h": "0x61938481186c9d6e2d41125b50be4bb3efbee7f2dc0200000000000000610300",
+          "first": 40724835,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610300"
+        }
+      ]
+    },
+    "610400": {
+      "handles": 8,
+      "consensus": 4,
+      "threePlus": 4,
+      "oneOnly": 4,
+      "examples": [
+        {
+          "h": "0xf2444a267971dff50707fefd1efad0147ae6ee2183ff00000000000000610400",
+          "first": 40724659,
+          "events": 3,
+          "senders": 3,
+          "consensus": 1,
+          "suffix": "610400"
+        },
+        {
+          "h": "0x7b311b934552d868f0c73fd0448b59e60cc90af67f0000000000000000610400",
+          "first": 40725074,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610400"
+        },
+        {
+          "h": "0x3c2f02e41c766fffcbccc3a88c72c788e5a0e75ccbff00000000000000610400",
+          "first": 40725086,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610400"
+        },
+        {
+          "h": "0x66d04dd6359f3a7494d7e33ebc49de1652884c4560ff00000000000000610400",
+          "first": 40725135,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610400"
+        },
+        {
+          "h": "0x23e956d86339557fd792226712ecddbc007091c028ff00000000000000610400",
+          "first": 40725190,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610400"
+        }
+      ]
+    },
+    "610500": {
+      "handles": 2834,
+      "consensus": 80,
+      "threePlus": 31,
+      "oneOnly": 2754,
+      "examples": [
+        {
+          "h": "0x4902cca2643f3d027546e303560e3483519a46e0dfff00000000000000610500",
+          "first": 40724500,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610500"
+        },
+        {
+          "h": "0x61dd5fff4b8b8bbc28680987fd75a03a62c4ca347fff00000000000000610500",
+          "first": 40724500,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610500"
+        },
+        {
+          "h": "0x006c07789fe517c38c2d58698706508cdbce50c728ff00000000000000610500",
+          "first": 40724500,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610500"
+        },
+        {
+          "h": "0xc2548a2af0314374692dcb57752fe98629cd3bbb91ff00000000000000610500",
+          "first": 40724500,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610500"
+        },
+        {
+          "h": "0xd2a30b63fd34095b9bf9748f74b3c6d4bc64263f70ff00000000000000610500",
+          "first": 40724501,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610500"
+        }
+      ]
+    },
+    "610600": {
+      "handles": 10,
+      "consensus": 0,
+      "threePlus": 0,
+      "oneOnly": 10,
+      "examples": [
+        {
+          "h": "0xbfe1ce31549650f1436d468f3d91532a1bb9d704e4ff00000000000000610600",
+          "first": 40725632,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610600"
+        },
+        {
+          "h": "0x2008eccafe07782b506478fe8f9651e2c6dbfff112ff00000000000000610600",
+          "first": 40725684,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610600"
+        },
+        {
+          "h": "0xa088f09224882ddc1f33d5a40c7068c20e4e83066eff00000000000000610600",
+          "first": 40725935,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610600"
+        },
+        {
+          "h": "0x300bf3b9e0ab03a107f7fe6d740413cd0b569ef238ff00000000000000610600",
+          "first": 40725946,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610600"
+        },
+        {
+          "h": "0x0415cc8fe3c3d6d84f78add7b5efbf3896c545a29dff00000000000000610600",
+          "first": 40725946,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610600"
+        }
+      ]
+    },
+    "610800": {
+      "handles": 3,
+      "consensus": 1,
+      "threePlus": 1,
+      "oneOnly": 2,
+      "examples": [
+        {
+          "h": "0xc9429f540cb0eb2c96d62fdc644c89afab4f13b0d90000000000000000610800",
+          "first": 40724910,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610800"
+        },
+        {
+          "h": "0x0318e55ed8da9d371e0d562283123c03588c0bafa40000000000000000610800",
+          "first": 40724910,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "610800"
+        },
+        {
+          "h": "0x0468a056a2b299974e4bd315ad276ea08b60fb7cb30000000000000000610800",
+          "first": 40725578,
+          "events": 5,
+          "senders": 5,
+          "consensus": 1,
+          "suffix": "610800"
+        }
+      ]
+    },
+    "820500": {
+      "handles": 2,
+      "consensus": 1,
+      "threePlus": 1,
+      "oneOnly": 1,
+      "examples": [
+        {
+          "h": "0xb760db5190f7dbcb68dd777fefa6bdba52e10fb0b2ff00000000000138820500",
+          "first": 40725525,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "820500"
+        },
+        {
+          "h": "0x0b8fc3b7975fb8a4cbba5a9552f1810b264b054febff00000000000138820500",
+          "first": 40725891,
+          "events": 3,
+          "senders": 3,
+          "consensus": 1,
+          "suffix": "820500"
+        }
+      ]
+    },
+    "a70200": {
+      "handles": 1,
+      "consensus": 1,
+      "threePlus": 1,
+      "oneOnly": 0,
+      "examples": [
+        {
+          "h": "0xd071b374dd1e4a2ebad2ea54d41536cf88dfef8e87000000000000aa36a70200",
+          "first": 40724607,
+          "events": 5,
+          "senders": 5,
+          "consensus": 1,
+          "suffix": "a70200"
+        }
+      ]
+    },
+    "a70500": {
+      "handles": 13,
+      "consensus": 8,
+      "threePlus": 8,
+      "oneOnly": 5,
+      "examples": [
+        {
+          "h": "0xf18a8161a6f5e8256c3077359fae00920cde6e71c0ff0000000000aa36a70500",
+          "first": 40724614,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "a70500"
+        },
+        {
+          "h": "0x1c0ddade77d97fff472c16bcb600d939fa3c5cfa96ff0000000000aa36a70500",
+          "first": 40724616,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "a70500"
+        },
+        {
+          "h": "0xdd1c6d842614984cfe2ad5724b3e93b6397181ed58ff0000000000aa36a70500",
+          "first": 40724616,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "a70500"
+        },
+        {
+          "h": "0x66e8049af8900162dc8dff201a3a436d323ccca7d3ff0000000000aa36a70500",
+          "first": 40725510,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "a70500"
+        },
+        {
+          "h": "0x145285d096b5969b66c1a67fe39bc3292187bbdaa8030000000000aa36a70500",
+          "first": 40725740,
+          "events": 5,
+          "senders": 5,
+          "consensus": 1,
+          "suffix": "a70500"
+        }
+      ]
+    },
+    "a70000": {
+      "handles": 1,
+      "consensus": 0,
+      "threePlus": 0,
+      "oneOnly": 1,
+      "examples": [
+        {
+          "h": "0xb6bda0b77c0300b1eb510e654eb9fc74aafc36d535ff0000000000aa36a70000",
+          "first": 40724616,
+          "events": 1,
+          "senders": 1,
+          "consensus": 0,
+          "suffix": "a70000"
+        }
+      ]
+    }
+  },
+  "ours": [
+    {
+      "h": "0x23e956d86339557fd792226712ecddbc007091c028ff00000000000000610400",
+      "first": 40725190,
+      "events": 1,
+      "senders": 1,
+      "consensus": 0,
+      "suffix": "610400"
+    },
+    {
+      "h": "0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000",
+      "first": 40725192,
+      "events": 1,
+      "senders": 1,
+      "consensus": 0,
+      "suffix": "610000"
+    },
+    {
+      "h": "0xe3c36871cb50c1048774e186dd58edb4ac0525ac28ff00000000000000610200",
+      "first": 40725192,
+      "events": 1,
+      "senders": 1,
+      "consensus": 0,
+      "suffix": "610200"
+    }
+  ],
+  "schema": "weft-bnb-coprocessor-cohort-analysis/v1",
+  "generatedAt": "2026-12-24T21:05:00Z",
+  "interpretation": "Handles first committed in the same gateway cohort as the rehearsal ciphertexts are still predominantly single-submission: 3362/3493 have only one coprocessor submission and only 131/3493 have consensus. This makes a broad coprocessor backlog much more likely than a defect unique to the payroll handles, while still not proving the payroll ciphertexts are well-formed.",
+  "recentActivityAtScan": {
+    "window": "latest 2000 gateway blocks ending near block 40788879",
+    "addCiphertextMaterialEvents": 5531,
+    "distinctHandles": 5372,
+    "consensusEvents": 307,
+    "activeCoprocessorTxSenders": 5,
+    "note": "All five registered coprocessor sender addresses were active in the recent window, but most cohort handles still lacked three submissions."
+  }
+}

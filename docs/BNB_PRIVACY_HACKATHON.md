@@ -74,13 +74,17 @@ The fully finalized rehearsal milestone is:
 Its ACL/public-decryptability logs are present on BSC, but the relayer still returns
 `readiness_check_timed_out` because only one coprocessor has submitted the ciphertext material to
 the gateway. The fast coprocessor committed those materials seconds after the host transactions,
-but no second/third coprocessor had done so by 17:00 UTC. The host InputVerifier reports a 3-of-5
+but no second/third coprocessor had done so hours later. The host InputVerifier reports a 3-of-5
 coprocessor threshold. A scan of gateway blocks 40,690,000–40,737,870 found 120,573
 `AddCiphertextMaterial` events across 104,243 handles, with lagging coprocessors catching up in
 bursts; see `docs/evidence/bnb-coprocessor-lag-analysis.json` and
-`docs/evidence/bnb-coprocessor-window-scan.json`. This is currently strong evidence of
-gateway/coprocessor congestion rather than a missing `FHE.makePubliclyDecryptable` call, but it is
-not yet proof that no integration fault exists. Do not redesign contract logic around this until the
+`docs/evidence/bnb-coprocessor-window-scan.json`. A later cohort scan
+(`docs/evidence/bnb-coprocessor-cohort-analysis.json`) makes the backlog case stronger: among 3,493
+handles first committed in the same gateway cohort as the rehearsal ciphertexts, 3,362 still had only
+one coprocessor submission and only 131 had consensus by gateway block 40,789,278, even though all
+five coprocessor sender addresses were active in a recent 2,000-block window. This is strong evidence
+of broad coprocessor congestion/queueing rather than a defect unique to the payroll handles, but it is
+still not proof that no integration fault exists. Do not redesign contract logic around this until the
 gateway scan either reaches consensus or Zama support confirms an integration fault.
 `node scripts/bnb/check-gateway-readiness.mjs` prints the current per-handle coprocessor submissions;
 add `--watch` for a resumable readiness monitor.
@@ -96,6 +100,38 @@ DEMO_SCENARIO=negative node scripts/bnb/sealed-payroll-e2e.mjs
 The negative scenario uses two low-confidence yes ballots and one high-confidence no ballot. That
 combination deliberately exercises ballot-inflation resistance: encrypted binary yes count can pass
 while the confidence-weighted threshold still fails, producing the encrypted refund path.
+
+### Zama support escalation packet
+
+If consensus still has not formed, send this concise packet to Zama support/Discord rather than a vague
+“decryption does not work” report:
+
+```text
+BSC testnet (chain 97), FHEVM v0.14, @zama-fhe/sdk 4.0.0-alpha.16.
+Milestone finalization tx:
+https://testnet.bscscan.com/tx/0x3494cc2fac0fe7ecd893adf4adfccca7ddbec5c8c318ba4500c51c2f538104c1
+
+The receipt contains the ACL/public-decryptability log for final verdict handle
+0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000.
+Related computed/input handles:
+0x7446bf50d10b501f8cee6b29a34d67f1aa4fce7721ff00000000000000610500
+0xe3c36871cb50c1048774e186dd58edb4ac0525ac28ff00000000000000610200
+0x23e956d86339557fd792226712ecddbc007091c028ff00000000000000610400
+
+On gateway chain 10901 / CiphertextCommits 0xE327808C4aD514D6bd405e1f12cC86Fcd08e5228,
+each handle still has only one AddCiphertextMaterial submission, all from
+0xefcfbE659c055e52de50Df781a14B7F3D934db79. The final verdict's first submission was gateway tx
+0xa12ac75baaa85e6c345cf7ca5f6c6317752d96ae9ac0df2bf517fca8000c3931 at block 40725192.
+As of 2026-12-24 20:58 UTC / gateway block 40788593 there is no second/third submission and no
+AddCiphertextMaterialConsensus; relayer public decrypt returns 503 readiness_check_timed_out.
+
+Contemporary unrelated BSC handles do eventually become added after three distinct coprocessor
+submissions. Is the BSC coprocessor set currently backlogged or is there a malformed integration
+parameter in these ciphertexts? Is there a supported way to trigger/confirm catch-up?
+```
+
+Do not paste private keys, plaintext sponsor financial data, or verifier plaintext choices beyond the
+rehearsal values already intentionally disclosed in the public artifact.
 
 ## Contract design
 
@@ -542,3 +578,7 @@ These are outside the codebase and should happen now, not at the end:
 3. Test USDCMock/cUSDCMock inventory for sponsor and recipient wallets.
 4. Decide which existing wallets represent sponsor, builder, collaborator and three verifier agents; record only public addresses in docs.
 5. Confirm the normal Vercel production deployment path for Weft and Fourcast before video day.
+   2026-12-24 finding: pushing `main` did not create a Vercel deployment for `weft.persidian.com`;
+   the browser-authenticated `snel` Vercel team contains neither a `weft` project nor the
+   `persidian.com` domain. The correct project is likely under another Vercel account/team or the git
+   integration is disconnected. This must be fixed before public judge validation.
