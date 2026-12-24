@@ -56,7 +56,8 @@ Verification already captured:
 - `docs/evidence/bnb-browser-sdk-check.json` — production browser encryption generated a contract-ready ciphertext and 230-byte input proof (462 hex characters);
 - `docs/evidence/bnb-payroll-create-production.png`, `docs/evidence/bnb-payroll-cockpit-production.png` and `docs/evidence/bnb-payroll-cockpit-mobile.png` — first production UI captures;
 - `docs/evidence/bnb-sealed-payroll-e2e.json` — live create/mint/wrap/operator/fund/ACL-grant/three-verifier ballot transactions through finalization;
-- `docs/evidence/bnb-gateway-readiness-diagnostic.json` — gateway ciphertext-commit evidence for the current external blocker.
+- `docs/evidence/bnb-gateway-readiness-diagnostic.json` — gateway ciphertext-commit evidence for the current external blocker;
+- GitHub Actions run `51668504097` — the dedicated `BNB Payroll Contract Tests` job (job `159714771877`) and `Frontend (types, lint, build)` job (job `159714771886`) both pass from a fresh checkout. Broader legacy-repo jobs still have unrelated pre-existing failures.
 
 Important infrastructure finding: the browser encrypt worker must be self-hosted from
 `/zama-v14/encrypt.worker.js` and served with COEP matching the cross-origin-isolated payroll pages.
@@ -122,12 +123,14 @@ On gateway chain 10901 / CiphertextCommits 0xE327808C4aD514D6bd405e1f12cC86Fcd08
 each handle still has only one AddCiphertextMaterial submission, all from
 0xefcfbE659c055e52de50Df781a14B7F3D934db79. The final verdict's first submission was gateway tx
 0xa12ac75baaa85e6c345cf7ca5f6c6317752d96ae9ac0df2bf517fca8000c3931 at block 40725192.
-As of 2026-12-24 20:58 UTC / gateway block 40788593 there is no second/third submission and no
+As of 2026-12-24 21:38 UTC / gateway block 40794963 there is no second/third submission and no
 AddCiphertextMaterialConsensus; relayer public decrypt returns 503 readiness_check_timed_out.
 
-Contemporary unrelated BSC handles do eventually become added after three distinct coprocessor
-submissions. Is the BSC coprocessor set currently backlogged or is there a malformed integration
-parameter in these ciphertexts? Is there a supported way to trigger/confirm catch-up?
+This does not appear unique to our handles: in a scan of 3,493 handles first committed in gateway
+blocks 40724500-40726000, only 131 had consensus by block 40789278 while 3,362 still had exactly one
+submission, even though all five registered coprocessor sender addresses were active in a recent
+2,000-block window. Is the BSC coprocessor set currently backlogged or is there a malformed
+integration parameter in these ciphertexts? Is there a supported way to trigger/confirm catch-up?
 ```
 
 Do not paste private keys, plaintext sponsor financial data, or verifier plaintext choices beyond the
