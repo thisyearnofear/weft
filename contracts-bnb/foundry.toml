@@ -15,7 +15,7 @@ bytecode_hash = "none"
 remappings = [
     "@fhevm/solidity/=dependencies/@fhevm-solidity-0.14.9/",
     "@fhevm/forge/=dependencies/@fhevm-forge-0.14.2/src/",
-    "encrypted-types/=dependencies/@encrypted-types-0.4.0/",
+    "encrypted-types/=dependencies/encrypted-types-0.4.0/",
     "forge-std/=dependencies/forge-std-1.14.0/src/",
 ]
 
@@ -23,6 +23,7 @@ remappings = [
 "@fhevm-solidity" = "0.14.9"
 "@fhevm-forge" = "0.14.2"
 forge-std = "1.14.0"
+encrypted-types = { version = "0.4.0", git = "https://github.com/confidential-token-association/encrypted-types.git", rev = "7599b268ac025e38b86531eea98e400be9fb87c1" }
 
 [soldeer]
 remappings_generate = false

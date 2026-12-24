@@ -58,9 +58,11 @@ contracts/out-fhe/
 contracts/cache-fhe/
 artifacts/
 
-# Soldeer dependencies (FHEVM) — soldeer.lock ignored; casting.yaml.lock is committed for SigNoz judge reruns
+# Soldeer dependencies (FHEVM) — legacy contracts keep soldeer.lock ignored, but contracts-bnb
+# commits its lockfile because fresh clones need the pinned encrypted-types/FHEVM dependency set.
 dependencies/
 soldeer.lock
+!contracts-bnb/soldeer.lock
 
 # SigNoz OpenTofu/Terraform local state (signoz/terraform/*.tf + .terraform.lock.hcl are committed)
 signoz/terraform/.terraform/

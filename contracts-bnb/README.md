@@ -16,9 +16,14 @@ The production demo token is official Zama cUSDCMock on BSC testnet:
 Use the real Foundry binary. On this machine `forge` in `~/.local/bin` is an unrelated CLI:
 
 ```bash
+~/.foundry/bin/forge soldeer install
 ~/.foundry/bin/forge build
 ~/.foundry/bin/forge test -vv
 ```
+
+`contracts-bnb/soldeer.lock` is committed intentionally. It pins the exact FHEVM/forge-std archives and the
+`encrypted-types` git commit needed by fresh clones and CI; do not delete it when cleaning local dependency
+artifacts.
 
 Current local suite: 12 passing tests covering encrypted funding, operator approval, high/low-confidence quorum, ballot inflation resistance, encrypted split release, timeout refund, closed voting, and split validation.
 

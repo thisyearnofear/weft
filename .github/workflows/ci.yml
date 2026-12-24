@@ -42,6 +42,24 @@ jobs:
       - name: Run FHE tests (forge-fhevm mock)
         run: FOUNDRY_PROFILE=fhe forge test -vvv
 
+  contracts-bnb:
+    name: BNB Payroll Contract Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts-bnb
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Install pinned Soldeer dependencies
+        run: forge soldeer install
+
+      - name: Run payroll contract tests
+        run: forge test -vvv
+
   frontend:
     name: Frontend (types, lint, build)
     runs-on: ubuntu-latest
