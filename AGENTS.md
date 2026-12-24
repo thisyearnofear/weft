@@ -639,7 +639,7 @@ npm run dev
 
 ### Zama SDK asset sync
 
-The Relayer SDK ships multiple WASM/worker files that SSR bundlers mishandle. Weft copies them
+The legacy Sepolia Relayer SDK ships multiple WASM/worker files that SSR bundlers mishandle. Weft copies them
 from `@zama-fhe/relayer-sdk` into `public/zama/` via `scripts/sync-zama-sdk.mjs`:
 
 - Runs on `predev` and `prebuild` (`npm run sync-zama-sdk`)
@@ -647,7 +647,14 @@ from `@zama-fhe/relayer-sdk` into `public/zama/` via `scripts/sync-zama-sdk.mjs`
 - Falls back to existing `public/zama/` when offline or before first install
 - Loaded client-side from `/zama/*` in `src/lib/fhe.ts`
 
-`public/zama/` is gitignored; CI and fresh clones rely on the sync script during build.
+The BSC/FHEVM v0.14 payroll route uses `@zama-fhe/react-sdk`; the same sync script copies
+`@zama-fhe/sdk/dist/esm/encrypt.worker.js` into `public/zama-v14/`. `next.config.ts` must keep
+matching COEP/CORP headers on that asset, or Chromium kills the dedicated worker under the
+payroll page's cross-origin isolation and encryption falls back to the main thread.
+`ZamaProvider` is scoped to the payroll layout so transport-key warmup and worker startup do not affect
+legacy non-payroll routes.
+
+`public/zama/` and `public/zama-v14/` are gitignored; CI and fresh clones rely on the sync script during build.
 
 ### Dependency note
 

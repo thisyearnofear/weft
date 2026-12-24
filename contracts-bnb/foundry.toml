@@ -1,0 +1,29 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+cache_path = "cache"
+libs = ["dependencies"]
+solc_version = "0.8.27"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 800
+via_ir = true
+cbor_metadata = false
+bytecode_hash = "none"
+remappings = [
+    "@fhevm/solidity/=dependencies/@fhevm-solidity-0.14.9/",
+    "@fhevm/forge/=dependencies/@fhevm-forge-0.14.2/src/",
+    "encrypted-types/=dependencies/@encrypted-types-0.4.0/",
+    "forge-std/=dependencies/forge-std-1.14.0/src/",
+]
+
+[dependencies]
+"@fhevm-solidity" = "0.14.9"
+"@fhevm-forge" = "0.14.2"
+forge-std = "1.14.0"
+
+[soldeer]
+remappings_generate = false
+recursive_deps = true

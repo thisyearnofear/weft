@@ -75,6 +75,9 @@ yarn-error.log*
 
 # Hardhat
 deployments/
+# BNB payroll deployment metadata is canonical hackathon evidence, not a generated Hardhat artifact.
+!contracts-bnb/deployments/
+!contracts-bnb/deployments/*.json
 
 # Deploy outputs
 scripts/deployed-addresses.json

@@ -2,18 +2,19 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WagmiProvider, http, fallback } from 'wagmi';
-import { mainnet, base, sepolia } from 'wagmi/chains';
+import { mainnet, base, sepolia, bscTestnet } from 'wagmi/chains';
 import { RainbowKitProvider, darkTheme, getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { useState } from 'react';
 import { zeroGTestnet } from './contracts';
 
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || '';
+const bscTestnetRpc = process.env.NEXT_PUBLIC_BSC_TESTNET_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
 
 export const wagmiConfig = getDefaultConfig({
   appName: 'Weft',
   appDescription: 'Milestone-based funding and portable reputation',
   projectId,
-  chains: [zeroGTestnet, base, mainnet, sepolia] as const,
+  chains: [zeroGTestnet, base, mainnet, sepolia, bscTestnet] as const,
   // Fallback transports: the daemon's own telemetry shows the primary 0G RPC
   // times out daily — never let one endpoint take the app down
   transports: {
@@ -21,6 +22,7 @@ export const wagmiConfig = getDefaultConfig({
     [base.id]: http('https://base-rpc.publicnode.com'),
     [mainnet.id]: http('https://ethereum-rpc.publicnode.com'),
     [sepolia.id]: fallback([http('https://ethereum-sepolia-rpc.publicnode.com'), http('https://sepolia.drpc.org')]),
+    [bscTestnet.id]: fallback([http(bscTestnetRpc), http('https://bsc-testnet.bnbchain.org')]),
   },
   ssr: true,
 });

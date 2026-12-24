@@ -1,0 +1,33 @@
+{
+  "schema": "weft-bnb-browser-sdk-check/v1",
+  "checkedAt": "2026-12-24T17:17:00Z",
+  "route": "/confidential/payroll/sdk-check",
+  "browserEnvironment": {
+    "crossOriginIsolated": true,
+    "sharedArrayBuffer": "available",
+    "host": "Daytona preview proxy",
+    "server": "Next.js standalone production build",
+    "encryptionWorker": "self-hosted /zama-v14/encrypt.worker.js with matching COEP/CORP headers",
+    "zamaProvider": "scoped to /confidential/payroll layout rather than global app provider",
+    "workerResourceObserved": true
+  },
+  "sdk": {
+    "@zama-fhe/react-sdk": "4.0.0-alpha.16",
+    "@fhevm/sdk": "0.14.8 transitive",
+    "chain": "bscTestnet/97",
+    "relayer": "https://relayer.testnet.zama.org"
+  },
+  "operation": {
+    "type": "browser encryption smoke test, no transaction submitted",
+    "contract": "0xaF946Fdbe5005f19da1842f683b4D2227B34964E",
+    "plaintext": {
+      "type": "euint32",
+      "value": "1"
+    },
+    "encryptedValue": "0xabfe009f47ade131cd6ca240d6cbf3b778d9feaf380000000000000000610400",
+    "inputProofBytes": 230,
+    "inputProofHexLength": 462
+  },
+  "result": "success",
+  "note": "Production browser encryption succeeds after scoping ZamaProvider to the payroll layout. The dedicated self-hosted worker resource is observed in the browser, crossOriginIsolated is true, no fallback warning appears, and the input proof is 230 bytes (462 hex characters). The first implementation failed only because the diagnostic page used a malformed user address; the later worker failure was fixed by serving the self-contained v0.14 encrypt worker with COEP matching the cross-origin-isolated payroll page."
+}

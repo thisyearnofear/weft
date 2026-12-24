@@ -21,6 +21,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: "/create-milestone", label: "Builder create (0G Testnet)" },
       { href: "/observability", label: "Agent observatory" },
+      { href: "/confidential/payroll", label: "Sealed payroll (BSC)" },
       { href: "/confidential", label: "Confidential vault" },
       { href: "/explorer#fhe-demos", label: "Confidential demos (Sepolia)" },
       { href: "/verifiers", label: "Verifiers" },

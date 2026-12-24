@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const root = new URL("..", import.meta.url).pathname;
 const publicDir = join(root, "public", "zama");
+const publicV14Dir = join(root, "public", "zama-v14");
 
 const outputs = {
   "relayer-sdk-js.umd.js": ["relayer-sdk-js.umd.cjs", "relayer-sdk-js.umd.js"],
@@ -68,3 +69,25 @@ if (missing.length > 0) {
   console.error(`Zama SDK layout missing required assets: ${missing.join(", ")}`);
   process.exit(1);
 }
+
+function syncV14EncryptWorker() {
+  const target = join(publicV14Dir, "encrypt.worker.js");
+  let workerSource = "";
+  try {
+    const packageRoot = require.resolve("@zama-fhe/sdk/package.json").replace(/package\.json$/, "");
+    workerSource = join(packageRoot, "dist", "esm", "encrypt.worker.js");
+    if (!existsSync(workerSource)) throw new Error("encrypt.worker.js missing");
+  } catch {
+    if (existsSync(target)) {
+      console.log("Zama v14 SDK worker missing; using existing public/zama-v14 asset.");
+      return;
+    }
+    console.error("Missing @zama-fhe/sdk encrypt worker and public/zama-v14 asset. Run npm ci with network access.");
+    process.exit(1);
+  }
+  mkdirSync(publicV14Dir, { recursive: true });
+  copyFileSync(workerSource, target);
+  console.log(`Copied ${relative(root, workerSource)} -> public/zama-v14/encrypt.worker.js`);
+}
+
+syncV14EncryptWorker();

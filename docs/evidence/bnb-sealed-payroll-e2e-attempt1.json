@@ -1,0 +1,173 @@
+{
+  "schema": "weft-bnb-sealed-payroll-e2e/v1",
+  "steps": {
+    "createMilestone": {
+      "hash": "0x06bf865faa54733ded8aa86ef426d8eb0980c175c1c6c4fdb5b933cfca93d2f3",
+      "role": "sponsor",
+      "gasUsed": "442810",
+      "blockNumber": "150367209",
+      "explorer": "https://testnet.bscscan.com/tx/0x06bf865faa54733ded8aa86ef426d8eb0980c175c1c6c4fdb5b933cfca93d2f3"
+    },
+    "mintUSDCMock": {
+      "hash": "0x72cb8d0d8330618a767960f75336e403f8e7835cc9e07ec899ea5c0d3b7da12e",
+      "role": "sponsor",
+      "gasUsed": "52575",
+      "blockNumber": "150367218",
+      "explorer": "https://testnet.bscscan.com/tx/0x72cb8d0d8330618a767960f75336e403f8e7835cc9e07ec899ea5c0d3b7da12e"
+    },
+    "approveWrapper": {
+      "hash": "0x5f0b2d9a685827735ed8d92308903dd518bab5db8a9bafb613ad4e2527540ed0",
+      "role": "sponsor",
+      "gasUsed": "46892",
+      "blockNumber": "150367228",
+      "explorer": "https://testnet.bscscan.com/tx/0x5f0b2d9a685827735ed8d92308903dd518bab5db8a9bafb613ad4e2527540ed0"
+    },
+    "wrapToConfidentialUSDC": {
+      "hash": "0xf26f2390ac9bea6970c3d66b34da8554ed65fceaaf01ed1cd8ad784ed3f6135e",
+      "role": "sponsor",
+      "gasUsed": "374961",
+      "blockNumber": "150367237",
+      "explorer": "https://testnet.bscscan.com/tx/0xf26f2390ac9bea6970c3d66b34da8554ed65fceaaf01ed1cd8ad784ed3f6135e"
+    },
+    "setPayrollOperator": {
+      "hash": "0x834eadf546f74cdb0de5339d91649a254054cca4301f67a058770a4b81fa038c",
+      "role": "sponsor",
+      "gasUsed": "51198",
+      "blockNumber": "150367248",
+      "explorer": "https://testnet.bscscan.com/tx/0x834eadf546f74cdb0de5339d91649a254054cca4301f67a058770a4b81fa038c"
+    },
+    "fundMilestone": {
+      "hash": "0x2f0b08693a98ff0ea43e3d93070922cdd289bfb4b9067aff9e6b23b1a09c5253",
+      "role": "sponsor",
+      "gasUsed": "700011",
+      "blockNumber": "150367267",
+      "explorer": "https://testnet.bscscan.com/tx/0x2f0b08693a98ff0ea43e3d93070922cdd289bfb4b9067aff9e6b23b1a09c5253"
+    },
+    "grantBuilderEscrowAccess": {
+      "hash": "0x214767e647fe3c073e0efe963d3efa534e5285dda48c329e008ae6f98f502c03",
+      "role": "sponsor",
+      "gasUsed": "147658",
+      "blockNumber": "150367278",
+      "explorer": "https://testnet.bscscan.com/tx/0x214767e647fe3c073e0efe963d3efa534e5285dda48c329e008ae6f98f502c03"
+    },
+    "grantVerifier1EscrowAccess": {
+      "hash": "0x522dd62391784cc55fdb11ee795e7e2438eacd9391fa2d1a50fa36d96599dd69",
+      "role": "sponsor",
+      "gasUsed": "130570",
+      "blockNumber": "150367287",
+      "explorer": "https://testnet.bscscan.com/tx/0x522dd62391784cc55fdb11ee795e7e2438eacd9391fa2d1a50fa36d96599dd69"
+    },
+    "grantVerifier2EscrowAccess": {
+      "hash": "0x317f533318f95aa48805b8d8792e5ab8629245173255f4f2333b2099f37ae138",
+      "role": "sponsor",
+      "gasUsed": "130570",
+      "blockNumber": "150367296",
+      "explorer": "https://testnet.bscscan.com/tx/0x317f533318f95aa48805b8d8792e5ab8629245173255f4f2333b2099f37ae138"
+    },
+    "grantVerifier3EscrowAccess": {
+      "hash": "0xae77d81ae801f08d84785e708b35c6981e019bb122cc5120629b96dfe478200a",
+      "role": "sponsor",
+      "gasUsed": "130570",
+      "blockNumber": "150367306",
+      "explorer": "https://testnet.bscscan.com/tx/0xae77d81ae801f08d84785e708b35c6981e019bb122cc5120629b96dfe478200a"
+    },
+    "verifier1SubmitVerdict": {
+      "hash": "0x12058e21f4d348c34114b70655ade9ab74a1cc19e15e6d7de9d3f224f5513170",
+      "role": "verifier1",
+      "gasUsed": "754076",
+      "blockNumber": "150369596",
+      "explorer": "https://testnet.bscscan.com/tx/0x12058e21f4d348c34114b70655ade9ab74a1cc19e15e6d7de9d3f224f5513170",
+      "evidenceRoot": "0xba9c5ff576a894ed7ddd9d0eb5e83ec648fbf6b79d89274e063d4ca65127728e",
+      "evidence": "evidence/verifier-1-independent-review.json"
+    },
+    "verifier2SubmitVerdict": {
+      "hash": "0x2abea8344be8fe0e72711ef2ee5e65a5db461c39cc9ba3bd7105e6260e51e1aa",
+      "role": "verifier2",
+      "gasUsed": "736976",
+      "blockNumber": "150369613",
+      "explorer": "https://testnet.bscscan.com/tx/0x2abea8344be8fe0e72711ef2ee5e65a5db461c39cc9ba3bd7105e6260e51e1aa",
+      "evidenceRoot": "0xaabbe7173a456a59357aab37b07f5ff77c19ed643bc74e80fa853df72e962f96",
+      "evidence": "evidence/verifier-2-independent-review.json"
+    },
+    "verifier3SubmitVerdict": {
+      "hash": "0xd17d20cd2c093ca7c090381c9110c4a925dd92c703b3c3c35d1ec22c78ae895f",
+      "role": "verifier3",
+      "gasUsed": "809778",
+      "blockNumber": "150369633",
+      "explorer": "https://testnet.bscscan.com/tx/0xd17d20cd2c093ca7c090381c9110c4a925dd92c703b3c3c35d1ec22c78ae895f",
+      "evidenceRoot": "0x209da005801788787a0195ede523a07458a7aa72411d3d1f210eab28a70a604d",
+      "evidence": "evidence/verifier-3-dissenting-review.json"
+    }
+  },
+  "plaintextDemoValues": {},
+  "chainId": 97,
+  "rpc": "https://bsc-testnet-rpc.publicnode.com",
+  "contracts": {
+    "payroll": "0xaF946Fdbe5005f19da1842f683b4D2227B34964E",
+    "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC"
+  },
+  "demoDesign": {
+    "mintAmount": "100",
+    "fundingAmount": "25",
+    "note": "The public wrap is intentionally larger than the encrypted payroll funding amount; production privacy requires pre-shielded treasury liquidity.",
+    "verifierInputs": [
+      {
+        "verifier": "verifier1",
+        "didComplete": true,
+        "confidence": 90
+      },
+      {
+        "verifier": "verifier2",
+        "didComplete": true,
+        "confidence": 80
+      },
+      {
+        "verifier": "verifier3",
+        "didComplete": false,
+        "confidence": 25
+      }
+    ]
+  },
+  "milestoneHash": "0x74a19236d390833c52ddcac3d8abf36b9a3869eff0cc5c1c89fb7fb91b4004b3",
+  "createdAt": "2026-12-24T15:26:38.612Z",
+  "participants": {
+    "sponsor": "0x0a411F7341999a763d642422eC14817b5186A8D7",
+    "builder": "0xdAbEC80C7D1354a5Cd3B000b65291B0305589889",
+    "collaborator": "0x513fDCFA34885F756A70d5724A840FaCA7ed7d4B",
+    "verifier1": "0xa6612cffb850A1A0D9D07357123fb5056e81e951",
+    "verifier2": "0x52D747E7Cb9093bB9B8D974468BbA44433F9a40A",
+    "verifier3": "0xC2FD5ed6e886dD433f8345e7A6da78e3cE31A6De"
+  },
+  "deadline": 1798126178,
+  "metadata": {
+    "title": "Weft sealed payroll \u2014 confidential agent evaluation",
+    "evidence": "benchmark report, delivery commit, reviewer notes",
+    "amount": "hidden at funding time"
+  },
+  "metadataHash": "0x42f6053c261a38a0bc658dc6e58896fd45fd061d25f51c0d41cc40bf2aa63a1a",
+  "operatorApproval": {
+    "operator": "0xaF946Fdbe5005f19da1842f683b4D2227B34964E",
+    "until": 1798127773,
+    "deliberatelyShortLived": true
+  },
+  "fundingInput": {
+    "encryptedAmount": "0x71d550b94eb708f0975b838ea82a25d51c37cfc8940000000000000000610500",
+    "inputProofBytes": 230,
+    "inputProofHexLength": 462
+  },
+  "handles": {
+    "escrowedAmount": "0x8636404149914d1bd2aca339f457069667619b0b4fff00000000000000610500",
+    "verifiedVotes": "0x1d71099c17c81ff00cbdd4f077a25b94fa7c0ff3e5ff00000000000000610200",
+    "weightedTally": "0x13c538522cab7b6ea1e1ae24781e1f4b7c4fd846c7ff00000000000000610400",
+    "finalVerdict": "0xd6ea37556dd2a90898ccc73e36f42e08f5b881bcc7ff00000000000000610000"
+  },
+  "result": "failed",
+  "error": "Public decryption: Relayer API error [readiness_check_timed_out]: Ciphertext not ready for decryption on the gateway chain\nstatus: 503\nurl: https://relayer.testnet.zama.org/v2/public-decrypt\nmethod: GET\noperation: PUBLIC_DECRYPT\nretryCount: 45\njobId: eca63d20-e472-48da-acb5-ab6b1f0be1d4\n\nVersion: @fhevm/sdk@0.14.10",
+  "userDecryptionWarning": "User decryption: Relayer API error [readiness_check_timed_out]: Ciphertext not ready for decryption on the gateway chain\nstatus: 503\nurl: https://relayer.testnet.zama.org/v3/user-decrypt\nmethod: GET\noperation: USER_DECRYPT\nretryCount: 45\njobId: 8cdffdaf-69d8-405a-b36b-a39bc9319f3a\n\nVersion: @fhevm/sdk@0.14.10",
+  "finalized": {
+    "verifierCount": 3,
+    "finalized": true,
+    "finalEvidenceRoot": "0x209da005801788787a0195ede523a07458a7aa72411d3d1f210eab28a70a604d"
+  }
+}

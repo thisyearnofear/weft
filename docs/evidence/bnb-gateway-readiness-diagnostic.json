@@ -1,0 +1,68 @@
+{
+  "schema": "weft-bnb-gateway-readiness-diagnostic/v1",
+  "generatedAt": "2026-12-24T16:47:18.718Z",
+  "gateway": {
+    "chainId": 10901,
+    "rpc": "https://rpc.testnet.zama.org",
+    "ciphertextCommits": "0xE327808C4aD514D6bd405e1f12cC86Fcd08e5228",
+    "gatewayConfig": "0x94153006067B89399e059284f5a7Fe016940E332",
+    "latestBlock": 40735633
+  },
+  "payrollMilestone": {
+    "milestoneHash": "0x23b5e9237c325fab30bf7ee189c593277ff83af7c08d8da7701b26cee10b3e61",
+    "finalizingBscTx": "0x3494cc2fac0fe7ecd893adf4adfccca7ddbec5c8c318ba4500c51c2f538104c1",
+    "finalVerdictHandle": "0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000",
+    "aclEvidence": "The finalizing BSC receipt contains ACL logs for the exact verdict handle, including the public-decryptability marking event; the contract calls FHE.makePubliclyDecryptable at finalization."
+  },
+  "observedFinalHandle": {
+    "addCiphertextMaterialEvents": [
+      {
+        "gatewayBlock": 40725192,
+        "timestamp": "2026-12-24T15:59:21.000Z",
+        "transactionHash": "0xa12ac75baaa85e6c345cf7ca5f6c6317752d96ae9ac0df2bf517fca8000c3931",
+        "coprocessorTxSender": "0xefcfbE659c055e52de50Df781a14B7F3D934db79",
+        "keyId": "1809251394333065553493296640760748560207343510400633813116524750123642650627",
+        "ciphertextDigest": "0x8ac436b9a9a4081a5213ab75ece463397701f39ed66f65b8b7cf16a48e61996e",
+        "snsCiphertextDigest": "0xa64db8f1efef41299c46179a90f35af3573e22310bc5be04fdbf6e2ea0287697"
+      }
+    ],
+    "distinctCoprocessorSubmitters": 1,
+    "isCiphertextMaterialAdded": false,
+    "relayerErrorObserved": "HTTP 503 readiness_check_timed_out: Ciphertext not ready for decryption on the gateway chain"
+  },
+  "registeredCoprocessorTxSenders": [
+    "0xefcfbE659c055e52de50Df781a14B7F3D934db79",
+    "0x38007A22B474c3F67cD44F51B4441342f31c8F90",
+    "0x9b5e8CFEA7b5e7c55956641101bb8702D9356388",
+    "0xFE5b85C9051D409159B9e0037289D04FCCcf2F9e",
+    "0x07D97a42059089551817DE9092b65c8a5c02Af7f"
+  ],
+  "comparativeBscHandle": {
+    "handle": "0x34fd39229ee7e86a9ef5e40cac30ac9fbc05182042ff00000000000000610500",
+    "events": [
+      {
+        "gatewayBlock": 40691975,
+        "timestamp": "2026-12-24T12:27:55.000Z",
+        "coprocessorTxSender": "0xefcfbE659c055e52de50Df781a14B7F3D934db79",
+        "transactionHash": "0x084029658043c2fa673bd6bf8e0b26b94efc46f1c12661ab71458a417cab275d"
+      },
+      {
+        "gatewayBlock": 40733623,
+        "timestamp": "2026-12-24T16:39:41.000Z",
+        "coprocessorTxSender": "0x07D97a42059089551817DE9092b65c8a5c02Af7f",
+        "transactionHash": "0xff5b27540a5010230d7682d87e0ce04a89bdf9f9e20a1b353eaf6c0e24203785"
+      },
+      {
+        "gatewayBlock": 40735093,
+        "timestamp": "2026-12-24T16:45:13.000Z",
+        "coprocessorTxSender": "0x9b5e8CFEA7b5e7c55956641101bb8702D9356388",
+        "transactionHash": "0x101936edbadbeb35f1f4013e6153007e273c84175d75e27d4b5b874a517834cf"
+      }
+    ],
+    "interpretation": "A contemporary BSC ciphertext reached consensus only after three coprocessor submissions; the second arrived roughly four hours after the first. This indicates severe coprocessor catch-up/backlog rather than a missing contract ACL call."
+  },
+  "inference": {
+    "bscCoprocessorConsensusThreshold": "3 submissions inferred: contemporary BSC handles with two distinct submitters remain not added, while handles with three distinct submitters become added.",
+    "currentStatus": "not a contract revert and not a missing FHE.allow/makePubliclyDecryptable call; waiting for independent coprocessor ciphertext-material submissions"
+  }
+}

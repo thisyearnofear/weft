@@ -26,6 +26,7 @@ const NAV_GROUPS: NavGroup[] = [
 const DEV_LINKS: NavLink[] = [
   { href: "/create-milestone", label: "Builder create (0G Testnet)" },
   { href: "/verifiers", label: "Verifiers" },
+  { href: "/confidential/payroll", label: "Sealed payroll (BSC)" },
   { href: "/confidential", label: "Confidential vault" },
   { href: "/operations", label: "Operations" },
   { href: "/api/docs", label: "API docs" },
