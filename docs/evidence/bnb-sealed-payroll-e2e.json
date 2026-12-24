@@ -97,9 +97,25 @@
       "explorer": "https://testnet.bscscan.com/tx/0x3494cc2fac0fe7ecd893adf4adfccca7ddbec5c8c318ba4500c51c2f538104c1",
       "evidenceRoot": "0xa7d355d70c79c72ef908d19ef7eda0dfe2fe06f81054f0ed2ec566cd5af07f47",
       "evidence": "evidence/verifier-3-dissenting-review.json"
+    },
+    "confirmResult": {
+      "hash": "0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17",
+      "role": "sponsor",
+      "gasUsed": "410800",
+      "blockNumber": "150422481",
+      "explorer": "https://testnet.bscscan.com/tx/0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17"
+    },
+    "releaseEncryptedPayout": {
+      "hash": "0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111",
+      "role": "sponsor",
+      "gasUsed": "864189",
+      "blockNumber": "150422492",
+      "explorer": "https://testnet.bscscan.com/tx/0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111"
     }
   },
-  "plaintextDemoValues": {},
+  "plaintextDemoValues": {
+    "finalVerdict": "true"
+  },
   "chainId": 97,
   "rpc": "https://bsc-testnet-rpc.publicnode.com",
   "contracts": {
@@ -108,6 +124,7 @@
     "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC"
   },
   "demoDesign": {
+    "scenario": "positive",
     "mintAmount": "100",
     "fundingAmount": "25",
     "note": "The public wrap is intentionally larger than the encrypted payroll funding amount; production privacy requires pre-shielded treasury liquidity.",
@@ -141,7 +158,7 @@
   },
   "deadline": 1798127857,
   "metadata": {
-    "title": "Weft sealed payroll \u2014 confidential agent evaluation",
+    "title": "Weft sealed payroll — confidential agent evaluation",
     "evidence": "benchmark report, delivery commit, reviewer notes",
     "amount": "hidden at funding time"
   },
@@ -160,14 +177,20 @@
     "escrowedAmount": "0x7446bf50d10b501f8cee6b29a34d67f1aa4fce7721ff00000000000000610500",
     "verifiedVotes": "0xe3c36871cb50c1048774e186dd58edb4ac0525ac28ff00000000000000610200",
     "weightedTally": "0x23e956d86339557fd792226712ecddbc007091c028ff00000000000000610400",
-    "finalVerdict": "0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000"
+    "finalVerdict": "0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000",
+    "builderBalanceAfterRelease": "0x735e8c5be71f9c1b5dbfc52c40ae7a14a16ef9e5c0ff00000000000000610500",
+    "collaboratorBalanceAfterRelease": "0x818d935f24fd6481a3ea8b97ed0be6458993ab5e5cff00000000000000610500"
   },
-  "userDecryptionWarning": "User decryption: Relayer API error [readiness_check_timed_out]: Ciphertext not ready for decryption on the gateway chain\nstatus: 503\nurl: https://relayer.testnet.zama.org/v3/user-decrypt\nmethod: GET\noperation: USER_DECRYPT\nretryCount: 43\njobId: 29452b92-8a99-41ac-ba6e-cd83348fd1f4\n\nVersion: @fhevm/sdk@0.14.10",
+  "userDecryptionWarning": "GATEWAY_CIPHERTEXT_NOT_READY for sponsor escrow: 0x7446bf50d10b501f8cee6b29a34d67f1aa4fce7721ff00000000000000610500. Coprocessor material consensus is still pending; rerun this resumable script later instead of redesigning the contract.",
   "finalized": {
     "verifierCount": 3,
     "finalized": true,
     "finalEvidenceRoot": "0xa7d355d70c79c72ef908d19ef7eda0dfe2fe06f81054f0ed2ec566cd5af07f47"
   },
   "result": "failed",
-  "error": "Public decryption: Relayer API error [readiness_check_timed_out]: Ciphertext not ready for decryption on the gateway chain\nstatus: 503\nurl: https://relayer.testnet.zama.org/v2/public-decrypt\nmethod: GET\noperation: PUBLIC_DECRYPT\nretryCount: 45\njobId: f7cd8fb5-2da0-4e50-866e-f8085697168e\n\nVersion: @fhevm/sdk@0.14.10"
+  "publicDecryption": {
+    "abiEncodedClearValues": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "decryptionProofBytes": 1044
+  },
+  "error": "GATEWAY_CIPHERTEXT_NOT_READY for recipient payout balances: 0x735e8c5be71f9c1b5dbfc52c40ae7a14a16ef9e5c0ff00000000000000610500, 0x818d935f24fd6481a3ea8b97ed0be6458993ab5e5cff00000000000000610500. Coprocessor material consensus is still pending; rerun this resumable script later instead of redesigning the contract."
 }

@@ -352,7 +352,9 @@ async function main() {
   });
 
   const operatorUntil = Math.floor(Date.now() / 1000) + 15 * 60;
-  state.operatorApproval = { operator: PAYROLL, until: operatorUntil, deliberatelyShortLived: true };
+  if (!state.steps.setPayrollOperator) {
+    state.operatorApproval = { operator: PAYROLL, until: operatorUntil, deliberatelyShortLived: true };
+  }
   await send('sponsor', 'setPayrollOperator', {
     address: CUSDC,
     abi: cusdcAbi,
@@ -484,7 +486,7 @@ async function main() {
 
   if (!state.steps.confirmResult) {
     await assertGatewayMaterialsReady([milestone.verified], 'public verdict');
-    const decrypted = await sponsorSdk.decryption.decryptPublicValues([milestone.verified]);
+    const decrypted = await sponsorSdk.decryption.decryptPublicValuesWithProof([milestone.verified]);
     const clear = clearValueForHandle(decrypted.clearValues, milestone.verified);
     state.plaintextDemoValues.finalVerdict = String(clear);
     state.publicDecryption = {
