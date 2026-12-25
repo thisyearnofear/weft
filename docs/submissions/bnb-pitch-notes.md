@@ -42,11 +42,11 @@ These are test tokens. A public deposit can give away the amount. Real payroll n
 
 ## Publication plan
 
-- **X opening:** invite a prediction with the two unlabeled outcomes still hidden. Attach the pre-answer capture and link to `/proof` on the published site. Avoid disclosing the answer in the preview.
+- **X opening:** invite a prediction with the two unlabeled outcomes still hidden. Attach the pre-answer capture and link to `/proof` on the published site. Avoid disclosing the answer in the preview. Lead with zero risk — test tokens, no wallet connection, nothing real at stake. First-contact feedback showed readers assume real money is involved, and "no wallet needed" alone did not correct that.
 - **Follow-up:** show the reveal with the test-input label visible; explain the two gates and why a no vote is not a veto.
 - **Evidence:** pair the confirmation and settlement links from the [judge walkthrough](bnb-sealed-payroll.md). Explain why a testnet refund is different from a local simulation. Link the checker.
 - **Privacy:** explain who can see the public record, escrow, and personal balances. Distinguish test fixtures from real evaluations. Include the public wrapping caveat.
-- **Close:** link the three-minute video and public repository. Ask what would make the receipt useful in a reader's next contractor agreement.
+- **Close:** link the three-minute video and public repository. Ask what would make the receipt useful in a reader's next contractor agreement. Be honest about what the demo cannot claim: trust in a payment tool accrues with market presence. What the demo can show is a decision process that is private in the inputs and independently checkable in the outcome — that distinction is the pitch, not a shortcut to adoption.
 
 ## Release checks
 

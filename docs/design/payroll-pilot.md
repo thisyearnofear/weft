@@ -38,3 +38,18 @@ Give a willing developer the public PR example. Ask whether "merged" suffices if
 3. Have reviewers assess the deliverable independently. Document which inputs are real, which actors are team-operated, and any missing evidence. Only registered verifier wallets can submit; a volunteer testing the UI does not need one.
 4. Separately authorize any testnet funding, signatures and transactions. After settlement inspect the public receipt and the permitted account view separately. Sharing is optional and excludes notes, plaintext votes and decrypted balances.
 5. Record actual outcome, waiting states, unresolved issues and whether the sponsor wants to repeat. A PR inspection alone is not a payroll pilot.
+
+## Outreach log
+
+| Date (UTC) | Channel | Ask | Outcome |
+|---|---|---|---|
+| 2026-12-25 | Reddit r/SideProject feedback thread | Unguided 60-second challenge, first-use friction | Pending |
+| 2026-12-25 | X landing-page feedback thread | Five-second clarity review | Pending |
+| 2026-12-25 | X freelancer-tools thread | Headache framing + 60-second challenge | Pending |
+| 2026-12-25 | X, practising freelance developer (F1) | Would you trust this for your next client? | Responded within 2h |
+| 2026-12-25 | Reddit r/alphaandbetausers post | Unguided challenge + trust question | Pending |
+
+F1's reply, paraphrased: no trust until the product has market presence; unwilling to risk money. Two lessons, recorded before further recruitment:
+
+1. **Lead with zero risk.** F1 assumed real money was at stake despite the invitation saying "no wallet needed". Outreach copy must open with testnet, test tokens, no wallet connection and no real funds, because the word "payments" reads as financial risk before the link is opened.
+2. **Trust is not comprehension.** Trust in a payment tool is reputation accrual, which a demo cannot shortcut. The study can still establish whether the decision logic is understandable and the receipt independently checkable. Do not conflate a completed challenge, or approval of the concept, with willingness to use it in production.
