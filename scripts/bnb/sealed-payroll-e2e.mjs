@@ -34,6 +34,7 @@ const {
   formatUnits,
   http,
   keccak256,
+  size,
   stringToBytes,
 } = req('viem');
 const { privateKeyToAccount } = req('viem/accounts');
@@ -486,12 +487,12 @@ async function main() {
 
   if (!state.steps.confirmResult) {
     await assertGatewayMaterialsReady([milestone.verified], 'public verdict');
-    const decrypted = await sponsorSdk.decryption.decryptPublicValuesWithProof([milestone.verified]);
+    const decrypted = await sponsorSdk.decryption.decryptPublicValues([milestone.verified], { proof: true });
     const clear = clearValueForHandle(decrypted.clearValues, milestone.verified);
     state.plaintextDemoValues.finalVerdict = String(clear);
     state.publicDecryption = {
       abiEncodedClearValues: decrypted.abiEncodedClearValues,
-      decryptionProofBytes: decrypted.decryptionProof.length,
+      decryptionProofBytes: size(decrypted.decryptionProof),
     };
     saveState();
     console.log(`KMS public verdict=${clear}`);

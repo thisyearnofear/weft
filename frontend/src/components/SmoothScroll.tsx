@@ -12,10 +12,10 @@ export function SmoothScroll() {
 
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      id = requestAnimationFrame(raf);
     }
 
-    const id = requestAnimationFrame(raf);
+    let id = requestAnimationFrame(raf);
     return () => {
       cancelAnimationFrame(id);
       lenis.destroy();

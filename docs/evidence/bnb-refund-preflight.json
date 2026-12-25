@@ -1,0 +1,49 @@
+{
+  "schema": "weft-bnb-refund-preflight/v1",
+  "chainId": 97,
+  "blockNumber": 150449587,
+  "blockHash": "0x68b4e38b1f7abcc9acbbdd442cdeb6c20f01f97b08c3d99683d5c3b8d9969e9f",
+  "blockTime": "2026-12-25T01:45:36.000Z",
+  "payroll": "0xaF946Fdbe5005f19da1842f683b4D2227B34964E",
+  "milestoneHash": "0xff7d62a0f9f309bc03e16e4fcea173fa600cab9a4b70e989bb4eea8f2eae027a",
+  "ballots": 3,
+  "finalized": true,
+  "resultConfirmed": false,
+  "released": false,
+  "refunded": false,
+  "handle": "0x0675fb515d0de37ebf43b6ec80516e0ef7193f8b96ff00000000000000610000",
+  "verdict": false,
+  "abiEncodedClearValues": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "decryptionProof": "0x07497bdf91e7c0b673a5da9e424781bc30ff3e6dbba18bb3a8453669290a8b1bca55be283a1ddd3b3f5ba01835b6945314ebd01f88e56077e425d4ff8dc66ba8081c1ec51ab946236eb0cb8e385e52211a9f158d2f84ba960b3d5dff8ebd15d144ee4be001eddd0736f22e1bc00c3fefae0011ec6c4edfac35466bde3cc91e6050401c7ba7a5e46a70e0b83c710e93d0fc9ac752f6c7ffcef17141442224c9ca02a5695409ea89214cac4f95cebdd03ae868b7a7309524e0507eeaea22ba08676bfec31b02ac135c43cd72504139773a1c5fb5331f71ce3aa755ee44a91c4cd7a05dac9d71148e058b13d219d691890ad6de46f87721861451b6ab3f94bdaa7e1545b0f81c420de9223ac4f53d2945640091ce29d989b0e248b3bcc02763f032441211445728ea7e433542f0491fb30ca584dd18fce4f414f42c54eb8bcb649ac4e7ce670a1c09024f05cbc67a56c31c41384fa9fda93624485ad2de65b8e87a99065be296bb4c6c6106c80170ac9d0282e5a234e5a5a0413e04784c44ef9b406f307d38c1141b98e2113ef145cfadaddda23ecd6e329a3ab894b5e7d27a12b3b12c0c5c39666019eb3018e0db14e3490a74936c0605204987e3c764a8fe7ecdb058037b88cd081c0207000000000000000000000000000000000000000000000000000000000000010800000000000000000000000000000000000000000000000000000000000001",
+  "proofBytes": 521,
+  "simulation": {
+    "method": "eth_call",
+    "from": "0x0a411F7341999a763d642422eC14817b5186A8D7",
+    "functionName": "confirmResult",
+    "result": "success",
+    "broadcast": false
+  },
+  "sequentialSimulation": {
+    "method": "eth_simulateV1",
+    "parentBlock": 150449587,
+    "validation": false,
+    "broadcast": false,
+    "calls": [
+      { "functionName": "confirmResult", "status": "success", "gasUsed": 410800 },
+      { "functionName": "refund", "status": "success", "gasUsed": 474957 },
+      { "functionName": "getMilestoneCore", "status": "success", "gasUsed": 35273 }
+    ],
+    "refundEvent": {
+      "event": "Refunded(bytes32,address)",
+      "milestoneHash": "0xff7d62a0f9f309bc03e16e4fcea173fa600cab9a4b70e989bb4eea8f2eae027a",
+      "sponsor": "0x0a411F7341999a763d642422eC14817b5186A8D7"
+    },
+    "simulatedFlags": {
+      "finalized": true,
+      "resultConfirmed": true,
+      "resultVerified": false,
+      "released": false,
+      "refunded": true
+    }
+  }
+}

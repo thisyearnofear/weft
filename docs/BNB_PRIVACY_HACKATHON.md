@@ -4,6 +4,8 @@ Date designed: 2026-12-24
 Track: **Zama — Confidential Onchain Finance**  
 Deadline: **2027-01-15 23:59 UTC**
 
+**Start here:** [Judge walkthrough and evidence index](submissions/bnb-sealed-payroll.md).
+
 ## Entry wedge
 
 **Weft Sealed Payroll** is a confidential milestone-payment contract for contractors and agentic service providers on BNB Chain testnet.
@@ -52,12 +54,13 @@ The BSC payroll surface is implemented at `/confidential/payroll` and
 
 Verification already captured:
 
-- `docs/evidence/bnb-forge-test.log` — 12/12 Foundry tests passing;
+- [Policy suite](../contracts-bnb/test/WeftSealedPayroll.t.sol) — 19/19 passing (local FHEVM test environment);
 - `docs/evidence/bnb-browser-sdk-check.json` — production browser encryption generated a contract-ready ciphertext and 230-byte input proof (462 hex characters);
 - `docs/evidence/bnb-payroll-create-production.png`, `docs/evidence/bnb-payroll-cockpit-production.png` and `docs/evidence/bnb-payroll-cockpit-mobile.png` — first production UI captures;
-- `docs/evidence/bnb-sealed-payroll-e2e.json` — positive path: live create/mint/wrap/operator/fund/ACL-grant/three-verifier ballot transactions, KMS proof confirmation and encrypted payout release; recipient balance decryption is the remaining catch-up step;
-- `docs/evidence/bnb-sealed-payroll-e2e-negative.json` — negative path: live create/mint/wrap/operator/fund/ACL-grant/three-verifier ballot transactions through finalization; public verdict proof and encrypted refund are waiting on the same gateway catch-up;
-- `docs/evidence/bnb-gateway-readiness-diagnostic.json` — gateway ciphertext-commit evidence for the current external blocker;
+- `docs/evidence/bnb-sealed-payroll-e2e.json` — positive path: live funding, ACL grants, three verifier submissions, KMS proof confirmation, encrypted release and both recipients' balance decryptions;
+- `docs/evidence/bnb-sealed-payroll-e2e-negative.json` — negative path: live through proof confirmation, encrypted refund and sponsor balance decryption;
+- `docs/evidence/bnb-refund-preflight.json` — historical read-only simulation before broadcast, not a transaction receipt;
+- `docs/evidence/bnb-gateway-readiness-diagnostic.json` — historical gateway ciphertext-commit evidence from the outage;
 - GitHub Actions run `51668504097` — the dedicated `BNB Payroll Contract Tests` job (job `159714771877`) and `Frontend (types, lint, build)` job (job `159714771886`) both pass from a fresh checkout. Broader legacy-repo jobs still have unrelated pre-existing failures.
 
 Important infrastructure finding: the browser encrypt worker must be self-hosted from
@@ -84,7 +87,7 @@ Recovery checkpoint at 2026-12-24 22:20 UTC:
 
 - `verifiedVotes`, `weightedTally`, and `finalVerdict` reached three distinct coprocessor submissions
   and `AddCiphertextMaterialConsensus` around gateway blocks 40,796,486–40,797,538.
-- KMS public decryption returned the final boolean `true` with a 1,044-byte decryption proof.
+- KMS public decryption returned the final boolean `true` with a 521-byte proof (1,044 characters including `0x`, verified against the `confirmResult` transaction input).
 - `confirmResult` succeeded: [0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17](https://testnet.bscscan.com/tx/0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17).
 - encrypted payout release succeeded: [0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111](https://testnet.bscscan.com/tx/0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111).
 - the post-release recipient balance handles are newer ciphertexts and still need gateway consensus
@@ -93,6 +96,14 @@ Recovery checkpoint at 2026-12-24 22:20 UTC:
 - the original pre-release escrow handle still shows one submission in the catch-up scan. Do not
   redesign contract logic around that until Zama clarifies whether input-era handles are replayed by
   the same catch-up window as later computed handles.
+
+Recovery checkpoint on 2026-12-25:
+
+- At 00:58 UTC the positive rehearsal completed. Both recipients decrypted their post-release token balances. These are account balances, not transfer amounts; the earlier escrow-viewer warning is a separate observation.
+- At BSC testnet block `150449587` the second milestone had three submissions, no confirmation and no settlement. The KMS returned `false`. An `eth_call` accepted the proof. Sequential `eth_simulateV1` calls then confirmed the verdict, emitted `Refunded` for the sponsor and returned `refunded=true`, all **in simulation only**. This is not evidence of a mined refund or a decrypted sponsor balance.
+- At 02:10:03 UTC [confirmResult](https://testnet.bscscan.com/tx/0xb5be433d873c0651393a09f4520fca0c1b0dad92c8e85e30d22c7f8de58b2a53) accepted the 521-byte proof and emitted `ResultConfirmed(false)` in block `150452843` (410,800 gas).
+- At 02:10:08 UTC [refund](https://testnet.bscscan.com/tx/0xab1c69f7dc5888579cb709427f0e7a1d168d1484a4d070f760b83d934073ac4f) emitted `Refunded` for the original sponsor in block `150452853` (474,957 gas). Combined fees: 0.0000885757 tBNB. This was a rejected verdict, not a timeout. The contract reports `resultConfirmed=true`, `resultVerified=false`, `released=false`, `refunded=true`.
+- At 02:10:46 UTC the sponsor decrypted the post-refund token balance after gateway consensus. This separate offchain check did not repeat either transaction. The earlier escrow handle warning in the log is historical; the balance is an account snapshot, not the individual refund amount.
 
 The rehearsal runner is resumable and env-key only. Positive settlement is the default; the negative
 refund branch uses a separate evidence artifact:
@@ -103,7 +114,7 @@ DEMO_SCENARIO=negative node scripts/bnb/sealed-payroll-e2e.mjs
 ```
 
 The negative scenario uses two low-confidence yes ballots and one high-confidence no ballot. That
-combination deliberately exercises ballot-inflation resistance: encrypted binary yes count can pass
+combination tests the affirmative confidence threshold: encrypted binary yes count can pass
 while the confidence-weighted threshold still fails, producing the encrypted refund path.
 
 ### Original Zama support escalation packet
@@ -470,20 +481,21 @@ Reuse the visual grammar from `WeightedMilestoneView`, `SealedReveal`, `Confiden
 
 ## Three-minute Zama demo script
 
-Use two prepared milestone instances so the video never waits on a deadline: one at the funding/voting stage and one already near settlement. Both must be real BSC testnet state, not mocked UI.
+Use the two completed BSC testnet runs, not a live wait for the gateway. Keep the milestone suffix (`3e61` or `027a`) visible across cuts. Label each shot **recorded testnet**, **published test inputs**, **local simulation** or **separate GitHub example**. Do not present the scripted reviewers as autonomous agents or the GitHub example as paid work.
 
 | Time | Beat | What the viewer sees |
 |---|---|---|
-| 0:00–0:18 | Problem | Contractor and agent payroll leaks compensation amounts; public verifier votes also let later verifiers copy earlier ones. One sentence: “Weft seals both the money and the judgment.” |
-| 0:18–0:42 | Create + fund | Sponsor creates a milestone and split table, approves the payroll contract as a short-lived ERC-7984 operator, then funds it. Show that calldata/events contain ciphertext handles, not the amount. |
-| 0:42–1:05 | Privacy lens | Toggle public observer vs authorized verifier. Public sees sponsor/builder/deadline/evidence roots and opaque handles. Authorized verifier signs a permit and user-decrypts the escrow only because the sponsor granted ACL access. Explain the two gates. |
-| 1:05–1:38 | Sealed verifier ballots | Three verifier agents independently submit encrypted ballot + encrypted confidence + evidence root. Show one transaction on BscScan: handles are visible, vote and confidence are not. |
-| 1:38–2:02 | FHE verdict | Explain/animate `FHE.mul(ballot, confidence)`, encrypted tally, binary quorum AND weighted threshold. Finalize milestone; only final `ebool` becomes publicly decryptable. |
-| 2:02–2:25 | KMS proof + settlement | Publicly decrypt verdict with proof, call `confirmResult`, then `release`. Emphasize that the boolean is now public while ballots, confidence, tally, escrow and payout amounts remain encrypted. |
-| 2:25–2:45 | Recipient view | Builder/collaborator user-decrypt their own cUSDCMock balances. Public observer still sees no amounts. |
-| 2:45–3:00 | Close | One line on failure/refund path, one line on mainnet readiness, link to live demo/repo/thread. |
+| 0:00–0:12 | A decision | Two work orders, same contractor. Both got two yes votes in our published test cases. Why did only one pay? Hold on the two unfinished textiles. |
+| 0:12–0:32 | The buyer's problem | A sponsor wants evidence before releasing a milestone. The contractor wants private pay, and reviewers should not see each other's onchain votes. Show the public split and the encrypted funding input. |
+| 0:32–0:53 | What changes the outcome | Make a prediction on `/proof`. Both pass the count. Only A clears 100 affirmative points: 170 vs 10. A no vote adds zero. Move B from 99 to 100 in the simulator and point out the unchanged recorded refund. |
+| 0:53–1:16 | Why Zama | Follow a submitted ballot from encrypted handles through `FHE.mul`, `FHE.add`, the two comparisons and `FHE.and`. Only the resulting boolean is marked for public decryption. The KMS proof covers that output, not the quality of the reviews. |
+| 1:16–1:40 | Verify both outcomes | Match `ResultConfirmed(true)` to `Released`, then `ResultConfirmed(false)` to `Refunded` for the original sponsor. Show both explorer links on the same receipt. This was not a timeout. |
+| 1:40–2:02 | Change perspective | Show the same receipt in a fresh browser and an authorized test session. Distinguish sponsor-granted escrow access from a recipient checking their own balance. Mask private data. If live authorization is missing, show the recorded offchain result, labelled as such. |
+| 2:02–2:25 | Real delivery evidence | Separate example: load Weft PR #2. It merged despite failed checks. Show one failed check, pinned commit and digest. A reviewer decides how to rate the evidence; the app does not automatically turn a merge into a yes. |
+| 2:25–2:45 | Independently check | Run `node scripts/bnb/verify-receipts.mjs`. Explain the 14 matched transactions and the limits of public verification. Show the copy link action and reopen in a clean browser. |
+| 2:45–3:00 | Limits and invitation | Test assets only. Public wraps can leak amounts. Production needs pre-shielded funds, fixed terms, proof-delay recovery and an audit. Close with the tested challenge URL and code link. |
 
-The negative path does not need equal screen time, but it must exist in evidence: a second milestone or scripted run showing confirmed negative verdict → encrypted sponsor refund.
+For a social cut, use the prediction, reveal and the two settlement links. Keep the test-input disclosure on screen. Do not include a participant's private view. The [official Zama brief](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) calls for a three-minute pitch and an X thread or article; a short clip alone does not satisfy it.
 
 ## Live positive-path rehearsal transactions
 
@@ -507,11 +519,11 @@ Encrypted input values are represented onchain by handles such as
 | Verifier 1 encrypted ballot/confidence | [`0xfeaaf655d8…ced49f`](https://testnet.bscscan.com/tx/0xfeaaf655d8ea317262e87422a066a1c62c3aa85e4de64012915edb1b39ced49f) | 754064 | 150371496 — evidence root `0xaa5fa21c8b9fa243…` |
 | Verifier 2 encrypted ballot/confidence | [`0x660b2f2aae…b3f95a`](https://testnet.bscscan.com/tx/0x660b2f2aae2f94a8b234171d96f365be72f7a02d5c82364313ff5166eeb3f95a) | 736976 | 150371525 — evidence root `0xc6089925a9c7a0d4…` |
 | Verifier 3 encrypted ballot/confidence + finalization | [`0x3494cc2fac…8104c1`](https://testnet.bscscan.com/tx/0x3494cc2fac0fe7ecd893adf4adfccca7ddbec5c8c318ba4500c51c2f538104c1) | 809778 | 150371555 — evidence root `0xa7d355d70c79c72e…` |
+| Confirm public verdict with KMS proof | [`0x9295481050…542a17`](https://testnet.bscscan.com/tx/0x9295481050d133aaac71c91ba637543572159f6c4796ad3a5a09cf1fd5542a17) | 410800 | 150422481 — `true` |
+| Release confidential payout | [`0x4f4d5bc721…324111`](https://testnet.bscscan.com/tx/0x4f4d5bc721c878c0054b3c2d8b3d6d52d3ab9681a13b5f34ce676fbdb2324111) | 864189 | 150422492 |
 
-Settlement evidence still pending because the gateway has not reached ciphertext-material consensus
-for the final verdict handle. The missing rows are intentionally not faked: public verdict decryption,
-`confirmResult`, encrypted release and recipient balance decryption will be appended only after the
-KMS proof and settlement transactions exist.
+Recipient balance decryption is offchain. The [rehearsal log](evidence/bnb-sealed-payroll-e2e.json)
+contains deliberately disclosed test data and must not be used as a public receipt data source.
 
 ## Privacy matrix and trust model
 
@@ -519,7 +531,7 @@ KMS proof and settlement transactions exist.
 |---|---|---|---|---|
 | Requested funding amount | `externalEuint64` input proof, then ciphertext input | Sponsor knows it offchain; contract uses it transiently | Never published as plaintext | Calldata and BscScan show handles/proofs, not dollars. |
 | Escrowed amount | `euint64` ciphertext accumulated from the amount actually moved by ERC-7984 | Sponsor automatically; builder/verifiers only after explicit `grantEscrowAccess` | Never public | Selective disclosure proves funding adequacy without revealing payroll to observers. |
-| Individual completion ballot | `externalEuint32` input, clamped into encrypted `euint8` 0/1 | The submitting verifier knows its own offchain choice; no public or cross-verifier decryption path | Never public | Later verifiers cannot copy or free-ride on earlier votes. |
+| Individual completion ballot | `externalEuint32` input, clamped into encrypted `euint8` 0/1 | The submitting verifier knows its own offchain choice; no public or cross-verifier decryption path | Never public | The contract does not disclose earlier votes; reviewers can still coordinate offchain. |
 | Confidence score | `externalEuint32` input, clamped into encrypted `[1,100]` | No public or cross-verifier decryption path | Never public | Low-quality/high-confidence manipulation is hidden from herding pressure but still weighted onchain. |
 | Weighted vote/tally | `euint32` ciphertexts computed by `FHE.mul`/`FHE.add` | Contract only | Never public | Quorum arithmetic happens without opening individual judgments. |
 | Verified-vote count | `euint8` ciphertext counter | Contract only | Never public | Even binary approval count is not leaked independently of the final verdict. |
@@ -557,7 +569,7 @@ Collect these in one judge-facing evidence file before submission:
 - Official token links/addresses: cUSDCMock and USDCMock.
 - Full positive-path transaction links: create, operator approval, fund, escrow access grants, three verdict submissions, finalization, public decrypt/confirm, release.
 - Negative-path transaction links: create/fund/votes/confirm/refund, or timeout refund if that is the branch demonstrated.
-- Local verification output: `forge test` 12/12 passing plus `next build`/lint output.
+- Local verification output: [policy suite](../contracts-bnb/test/WeftSealedPayroll.t.sol) 19/19 passing (local FHEVM test environment) plus `next build`/lint output.
 - Live web demo URL: intended production path `https://weft.persidian.com/confidential/payroll` once pushed through the normal Vercel deployment flow.
 - Screenshots/screen recording of the three lenses: public observer, authorized verifier, recipient.
 - A written privacy matrix: encrypted, public, who can decrypt, trust model.

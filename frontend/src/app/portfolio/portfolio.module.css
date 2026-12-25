@@ -1,0 +1,99 @@
+/* portfolio.module.css — a quilt of woven folios on the atelier paper. */
+
+.page { max-width: 1280px; margin: 0 auto; padding: 44px 0 70px; }
+.kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+.title { font-family: var(--serif); font-weight: 700; font-size: clamp(2rem, 4.4vw, 3.4rem); letter-spacing: -.03em; margin: 14px 0 10px; }
+.lede { font-size: 16px; line-height: 1.55; color: rgba(24,28,35,.8); max-width: 60ch; margin: 0 0 18px; }
+.reset { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+.headRow { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.headBtns { display: flex; gap: 10px; flex-wrap: wrap; }
+.addr { font-family: var(--mono); color: var(--blue); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.ghostLink { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ink); padding: 10px 14px; text-decoration: none; color: inherit; min-height: 40px; display: inline-flex; align-items: center; background: none; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .ghostLink:hover { color: var(--blue); border-color: var(--blue); }
+}
+
+/* — the quilt: abutting folios, no cards — */
+.quilt {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  margin-top: 30px;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+}
+.folio {
+  display: flex; flex-direction: column; min-width: 0;
+  text-decoration: none; color: inherit; position: relative;
+  border-right: 1px solid rgba(24,28,35,.4);
+}
+.folio:last-child { border-right: 0; }
+.folio canvas { display: block; width: 100%; height: clamp(200px, 28vw, 360px); object-fit: fill; }
+@media (hover: hover) and (pointer: fine) {
+  .folio:hover canvas { filter: brightness(1.07) saturate(1.08); }
+}
+.folio:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.folioMeta {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px 12px; border-top: 1px solid rgba(24,28,35,.35);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+}
+.folioOrd { color: var(--red); }
+.folioState { font-family: var(--serif); font-size: 15px; font-weight: 700; letter-spacing: 0; }
+.folioCount { color: rgba(24,28,35,.65); }
+.folioHash { margin-left: auto; color: rgba(24,28,35,.7); overflow-wrap: anywhere; }
+
+/* — share row — */
+.shareBox { margin-top: 26px; border-top: 1px solid rgba(24,28,35,.3); padding-top: 16px; }
+.shareRow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.fine { font-size: 13px; line-height: 1.5; color: rgba(24,28,35,.7); max-width: 66ch; margin: 0; }
+.urlLine { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; background: rgba(24,28,35,.05); padding: 8px 10px; user-select: all; margin-top: 10px; }
+
+/* — chooser — */
+.pickList { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid rgba(24,28,35,.3); }
+.pickRow {
+  display: flex; align-items: center; gap: 14px; padding: 10px 0;
+  border-bottom: 1px solid rgba(24,28,35,.25); cursor: pointer; min-height: 44px;
+}
+.pickRow input { width: 17px; height: 17px; accent-color: var(--blue); flex-shrink: 0; }
+.pickThumb { width: 48px; height: 32px; flex-shrink: 0; display: block; }
+.pickText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pickId { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.pickNote { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: rgba(24,28,35,.6); }
+.pasteRow { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.pasteInput {
+  flex: 1; min-width: 240px; font-family: var(--mono); font-size: 13px;
+  border: 1px solid rgba(24,28,35,.4); background: transparent; padding: 11px 12px; color: inherit;
+}
+.error { color: var(--red); font-size: 13.5px; overflow-wrap: anywhere; }
+.reviewIds { margin-top: 14px; font-size: 13.5px; }
+.reviewIds summary { cursor: pointer; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.reviewIds ul { list-style: none; padding: 4px 0; margin: 0; }
+.reviewIds li { display: flex; align-items: center; gap: 12px; padding: 5px 0; flex-wrap: wrap; }
+.fullId { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.inlineBtn { background: none; border: 0; color: var(--red); cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.review { font-size: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.solidBtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--ink); color: #f6f3eb; border: 0; cursor: pointer;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 11px 16px; min-height: 42px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .solidBtn:hover { background: var(--blue); }
+}
+.ghostBtn {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  border: 1px solid var(--ink); background: none; color: inherit; cursor: pointer;
+  padding: 10px 14px; min-height: 42px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ghostBtn:hover { color: var(--blue); border-color: var(--blue); }
+}
+.rowBtns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 840px) {
+  .page { padding: 24px 0 56px; }
+  .shareRow { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (max-width: 560px) {
+  .quilt { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .quilt:has(.folio:only-child) { grid-template-columns: minmax(0, 1fr); }
+}

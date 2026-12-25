@@ -1,5 +1,16 @@
 # Weft
 
+## BNB Privacy Hackathon | Weft Sealed Payroll
+
+**Two reviewers said yes on both work orders. Why did only one pay?**
+
+[Start with the wallet-free judge walkthrough](docs/submissions/bnb-sealed-payroll.md) or run the [decision challenge](frontend/src/app/proof) at `/proof` in the frontend. Two recorded BSC testnet milestones use Zama FHE to check the number and combined confidence of approvals without publishing the individual ballots. A proof of the final verdict gates an encrypted ERC-7984 payout or refund. The rehearsal inputs are scripted and disclosed separately; these are test assets, not customer payments.
+
+- [BSC contract and tests](contracts-bnb/README.md) · [Deployment](contracts-bnb/deployments/bsc-testnet.json) · [Public receipt checker](scripts/bnb/verify-receipts.mjs)
+- [Privacy and access model](docs/BNB_PRIVACY_HACKATHON.md#privacy-matrix-and-trust-model) · [First-use pilot](docs/design/payroll-pilot.md)
+
+## The wider Weft project
+
 **Post-award verification beside the grant system you already pay for.**
 
 Program officers run milestones in Fluxx, Foundant, AmpliFund, or Salesforce.
@@ -74,7 +85,7 @@ See [`docs/OKX-AI-SUBMISSION.md`](docs/OKX-AI-SUBMISSION.md) for setup, demo out
 
 When votes are public, the last verifier watches the first two and free-rides instead of
 independently checking the work. We discovered this running the public version on another
-testnet — verifier herding. You can't fix it with incentives, only with cryptography.
+testnet — verifier herding. Sealed ballots reduce this risk, but do not prevent offchain coordination.
 
 The fix: **Zama FHE sealed-ballot consensus.** Each verifier agent encrypts its vote in its
 own process. The contract tallies homomorphically on Sepolia — no vote is ever decrypted.
@@ -132,7 +143,7 @@ is ever decrypted. This is FHE multiplication, not just addition.
 
 | Partner | What Weft uses | Why it matters |
 |---|---|---|
-| **Zama** | FHEVM on Sepolia — sealed-ballot consensus with FHE.add, FHE.mul, FHE.ge, FHE.select, FHE.and | Verifier herding is cryptographically impossible — the core FHE claim |
+| **Zama** | FHEVM on Sepolia — sealed-ballot consensus with FHE.add, FHE.mul, FHE.ge, FHE.select, FHE.and | Later reviewers cannot read earlier individual votes from onchain plaintext |
 | **0G** | 0G Chain, 0G Storage (KV + Log), indexer | Milestones, metadata, evidence roots, attestation bundles |
 | **Gensyn / AXL** | Peer broadcast, signed verdict envelopes, offchain corroboration | Separate verifier nodes coordinate before voting; no central coordinator |
 | **KeeperHub** | Reliable `submitVerdict()` execution with retry/audit trail | Agents reason about a verdict and still need a robust path to execute it onchain |

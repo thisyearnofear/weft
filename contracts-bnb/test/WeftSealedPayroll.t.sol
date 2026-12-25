@@ -275,4 +275,80 @@ contract WeftSealedPayrollTest is TestFhevm {
         vm.expectRevert(WeftErrors.InvalidSplits.selector);
         payroll.createMilestone(keccak256("bad-splits"), builder, deadline, keccak256("meta"), bad);
     }
+
+    function _settlePolicy(uint32 a, uint32 b, bool secondYes) internal returns (bool) {
+        _fund(FUNDING_AMOUNT);
+        vm.warp(deadline + 1);
+        _submitVote(v1, true, a, bytes32(uint256(1)));
+        _submitVote(v2, secondYes, b, bytes32(uint256(2)));
+        _submitVote(v3, false, 100, bytes32(uint256(3)));
+        return _confirmResult();
+    }
+
+    function test_policy99RefundsOnce() public {
+        assertFalse(_settlePolicy(49, 50, true));
+        vm.expectRevert(WeftErrors.NotVerified.selector);
+        payroll.release(milestoneHash);
+        payroll.refund(milestoneHash);
+        vm.expectRevert(WeftErrors.AlreadyRefunded.selector);
+        payroll.refund(milestoneHash);
+        assertEq(_tokenBalance(sponsor, "sponsor"), INITIAL_BALANCE);
+    }
+
+    function test_policy100ReleasesOnce() public {
+        assertTrue(_settlePolicy(50, 50, true));
+        payroll.release(milestoneHash);
+        vm.expectRevert(WeftErrors.AlreadyReleased.selector);
+        payroll.release(milestoneHash);
+        vm.expectRevert(WeftErrors.AlreadyReleased.selector);
+        payroll.refund(milestoneHash);
+        assertEq(_tokenBalance(builder, "builder"), FUNDING_AMOUNT);
+    }
+
+    function test_policy101Releases() public {
+        assertTrue(_settlePolicy(51, 50, true));
+        payroll.release(milestoneHash);
+        assertEq(_tokenBalance(builder, "builder"), FUNDING_AMOUNT);
+    }
+
+    function test_oneStrongYesIsNotQuorum() public {
+        assertFalse(_settlePolicy(100, 100, false));
+        vm.expectRevert(WeftErrors.NotVerified.selector);
+        payroll.release(milestoneHash);
+    }
+
+    function test_finalizedStillRequiresProofAfterGrace() public {
+        _fund(FUNDING_AMOUNT);
+        vm.warp(deadline + 1);
+        _submitVote(v1, true, 90, bytes32(uint256(1)));
+        _submitVote(v2, true, 80, bytes32(uint256(2)));
+        _submitVote(v3, false, 25, bytes32(uint256(3)));
+        vm.warp(deadline + payroll.TIMEOUT_GRACE() + 1);
+        vm.expectRevert(WeftErrors.NotVerified.selector);
+        payroll.release(milestoneHash);
+        vm.expectRevert(WeftErrors.MilestoneNotFailed.selector);
+        payroll.refund(milestoneHash);
+        assertTrue(_confirmResult());
+    }
+
+    function test_onlySponsorGrantsAccess() public {
+        vm.expectRevert(WeftErrors.NotSponsor.selector);
+        vm.prank(builder);
+        payroll.grantEscrowAccess(milestoneHash, v1);
+        assertEq(payroll.getEscrowViewers(milestoneHash).length, 0);
+    }
+
+    function test_registeredVerifierVotesOnce() public {
+        vm.warp(deadline + 1);
+        _submitVote(v1, true, 90, bytes32(uint256(1)));
+        externalEuint32 blank = externalEuint32.wrap(bytes32(0));
+        vm.expectRevert(WeftErrors.AlreadyExists.selector);
+        vm.prank(v1);
+        payroll.submitWeightedVerdict(milestoneHash, blank, blank, hex"", bytes32(0));
+        vm.expectRevert(WeftErrors.NotVerifier.selector);
+        vm.prank(builder);
+        payroll.submitWeightedVerdict(milestoneHash, blank, blank, hex"", bytes32(0));
+        (,,, uint8 count,,,,,) = payroll.getMilestoneCore(milestoneHash);
+        assertEq(count, 1);
+    }
 }

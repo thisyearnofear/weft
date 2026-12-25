@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ArrowRight,
   BadgeCheck,
   Bot,
@@ -16,7 +15,6 @@ import {
   KeyRound,
   LockKeyhole,
   RefreshCw,
-  ShieldCheck,
   UnlockKeyhole,
   Vote,
   WalletCards,
@@ -52,7 +50,12 @@ import {
   type StoredPayrollMetadata,
 } from '@/lib/bnbPayroll';
 import { txButtonLabel, useEnsureBscTestnet, usePayrollTx, useSealedPayrollData, type PayrollFullMilestone, type PayrollTxStatus } from '@/hooks/useBnbPayroll';
-import styles from './cockpit.module.css';
+import { Weave } from '../Weave';
+import { ReceiptActions } from '../ReceiptActions';
+import { EXAMPLE_SETTLEMENTS } from '../ReceiptReplay';
+import { GitHubEvidence } from '../GitHubEvidence';
+import { evidenceDigest, type PullEvidence } from '@/lib/payrollEvidence';
+import styles from '../atelier.module.css';
 
 function useNowSeconds() {
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
@@ -123,7 +126,42 @@ function RoleBadge({ label, active }: { label: string; active: boolean }) {
   return <span className={`${styles.roleBadge} ${active ? styles.roleBadgeActive : ''}`}>{label}</span>;
 }
 
-function OverviewPanel({
+const PHASE_STORY: Record<string, { noun: string; verb: string; lede: string }> = {
+  'awaiting-funding': {
+    noun: 'Escrow', verb: 'unfunded.',
+    lede: 'The work order is public. The sponsor has not moved encrypted funds into escrow yet.',
+  },
+  funded: {
+    noun: 'Escrow', verb: 'funded.',
+    lede: 'An encrypted funding transaction was recorded. Only authorized viewers can check the balance.',
+  },
+  'voting-open': {
+    noun: 'Ballots', verb: 'open.',
+    lede: 'Registered verifiers can now submit sealed reviews. Counts are public; votes are not.',
+  },
+  'awaiting-proof': {
+    noun: 'Voting', verb: 'closed.',
+    lede: 'All reviews are in. The proof is still pending. Save this receipt to check again.',
+  },
+  verified: {
+    noun: 'Work', verb: 'verified.',
+    lede: 'The contract accepted proof that both voting rules passed. The payout can be released.',
+  },
+  rejected: {
+    noun: 'Work', verb: 'rejected.',
+    lede: 'The proven verdict rejected the work. The escrow can be returned to the sponsor.',
+  },
+  released: {
+    noun: 'Payout', verb: 'released.',
+    lede: 'The contract released the encrypted payout. Each recipient can check their own token balance.',
+  },
+  refunded: {
+    noun: 'Escrow', verb: 'returned.',
+    lede: 'The deadline and grace period passed without a final verdict. The escrow went back to the sponsor.',
+  },
+};
+
+function ReceiptHero({
   milestoneHash,
   milestone,
   splits,
@@ -144,56 +182,141 @@ function OverviewPanel({
   weightedThreshold?: number;
   metadata: StoredPayrollMetadata | null;
 }) {
+  const recorded = BNB_PAYROLL.payroll.toLowerCase() === '0xaf946fdbe5005f19da1842f683b4d2227b34964e' ? EXAMPLE_SETTLEMENTS[milestoneHash.toLowerCase()] : undefined;
+  const story = PHASE_STORY[phase] ?? { noun: 'Receipt', verb: 'unreadable.', lede: 'This milestone state is not recognised.' };
   const deadline = Number(milestone.deadline);
   const untilDeadline = deadline - now;
-  const date = new Date(deadline * 1000).toLocaleString();
+  const inFlight = phase === 'funded' || phase === 'voting-open';
 
   return (
-    <section className={styles.overview}>
-      <div className={styles.overviewMain}>
-        <div className={styles.crumbRow}>
-          <Link href="/confidential/payroll" className={styles.backLink}><ArrowLeft size={14} /> Sealed payroll</Link>
-          <span className={`${styles.phase} ${styles[`phase_${phase}`] || ''}`}>{payrollPhaseLabel(phase)}</span>
+    <>
+      <section className={styles.hero}>
+        <div aria-live="polite">
+          <div className={styles.kicker}>
+            BSC TESTNET&ensp;·&ensp;{shortHex(milestoneHash, 10, 8).toUpperCase()}
+            &ensp;·&ensp;<span className={styles.phase}>{payrollPhaseLabel(phase)}</span>
+          </div>
+          <div className={styles.work}>{metadata?.title ?? 'Confidential payroll milestone'}</div>
+          <h1 className={`${styles.status} ${story.noun.length >= 10 ? styles.long : ''}`}>
+            <span>{story.noun}</span><br /><i>{story.verb}</i>
+          </h1>
+          <p className={styles.lede}>{phase === 'refunded' && milestone.resultConfirmed ? 'The contract accepted a negative verdict and returned the encrypted escrow to the sponsor.' : story.lede}</p>
+          <ReceiptActions hash={milestoneHash} ballots={milestone.verifierCount} phase={phase} resultConfirmed={milestone.resultConfirmed} />
+          {recorded?.phase === phase && milestone.resultConfirmed && (
+            <nav aria-label="Recorded settlement" className={styles.proofLinks}>
+              <a href={payrollTxUrl(recorded.confirmation)} target="_blank" rel="noreferrer">Verdict proof ↗</a>
+              <a href={payrollTxUrl(recorded.settlement)} target="_blank" rel="noreferrer">{phase === 'released' ? 'Release' : 'Refund'} transaction ↗</a>
+              <Link href={`/confidential/payroll/${recorded.other}`}>Compare {phase === 'released' ? 'refund' : 'payout'} →</Link>
+            </nav>
+          )}
         </div>
-        <h1>{metadata?.title ?? 'Confidential payroll milestone'}</h1>
-        {metadata?.note && <p className={styles.note}>{metadata.note}</p>}
-        <div className={styles.hashLine}>
-          <span>Milestone</span>
-          <a className="mono" href={`${BSC_TESTNET_SCAN}/readContract?a=${BNB_PAYROLL.payroll}`} target="_blank" rel="noreferrer">{shortHex(milestoneHash, 14, 12)}</a>
+        <Weave
+          hash={milestoneHash}
+          ballots={milestone.verifierCount}
+          phase={phase}
+          resultConfirmed={milestone.resultConfirmed}
+          caption={weaveCaption(phase, milestone.verifierCount, milestone.resultConfirmed)}
+          animate
+        />
+      </section>
+      {metadata && (
+        <p className={styles.hint}>
+          Local title{metadata.note ? ` and note “${metadata.note}”` : ''} — saved on this device only, never published.
+        </p>
+      )}
+      {metadata?.githubIssue && (
+        <p className={styles.hint}>
+          Linked issue recorded locally: <span className="mono">{metadata.githubIssue}</span>
+        </p>
+      )}
+      {metadata?.githubEvidenceRoot && (
+        <p className={styles.hint}>
+          Local snapshot commitment included in metadata: <span className="mono">{metadata.githubEvidenceRoot}</span> — provide the manifest separately.
+        </p>
+      )}
+      <div className={styles.statList}>
+        <div className={styles.stat}>
+          <span>{inFlight ? 'Voting opens' : 'Evidence deadline'}</span>
+          <strong>{untilDeadline > 0 && !milestone.finalized ? `in ${formatCountdown(untilDeadline)}` : 'passed'}</strong>
+          <small>{new Date(deadline * 1000).toLocaleString()}</small>
         </div>
-        <div className={styles.statGrid}>
-          <div className={styles.stat}><Clock3 size={17} /><span>Voting opens</span><strong>{untilDeadline > 0 ? `in ${formatCountdown(untilDeadline)}` : 'open now'}</strong><small>{date}</small></div>
-          <div className={styles.stat}><Vote size={17} /><span>Verifier ballots</span><strong>{milestone.verifierCount}{maxVerifiers ? ` / ${maxVerifiers}` : ''}</strong><small>{quorum ?? '—'}-of-{maxVerifiers ?? '—'} binary quorum · weighted threshold {weightedThreshold ?? '—'}</small></div>
-          <div className={styles.stat}><Coins size={17} /><span>Escrow amount</span><strong>encrypted</strong><small>visible only to sponsor-approved viewers</small></div>
-          <div className={styles.stat}><ShieldCheck size={17} /><span>Final disclosure</span><strong>{milestone.resultConfirmed ? (milestone.resultVerified ? 'verified' : 'rejected') : 'one boolean'}</strong><small>ballots and confidence never become plaintext</small></div>
+        <div className={styles.stat}>
+          <span>Ballot submissions</span>
+          <strong>{milestone.verifierCount}{maxVerifiers ? ` / ${maxVerifiers}` : ''}</strong>
+          <small>{quorum ?? '—'}-of-{maxVerifiers ?? '—'} quorum · weighted threshold {weightedThreshold ?? '—'}</small>
+        </div>
+        <div className={styles.stat}>
+          <span>Escrow amount</span>
+          <strong>encrypted</strong>
+          <small>visible only to sponsor-approved viewers</small>
+        </div>
+        <div className={styles.stat}>
+          <span>Final disclosure</span>
+          <strong>{milestone.resultConfirmed ? (milestone.resultVerified ? 'verified' : 'rejected') : milestone.refunded ? 'No verdict' : 'pending'}</strong>
+          <small>ballots and confidence never become plaintext</small>
+        </div>
+        <div className={styles.stat}>
+          <span>Network</span>
+          <strong>BSC testnet</strong>
+          <small>chain {BNB_TESTNET_CHAIN_ID} · milestone {shortHex(milestoneHash, 8, 6)}</small>
         </div>
       </div>
-      <aside className={styles.overviewSide}>
-        <h2>Public terms</h2>
-        <dl className={styles.termList}>
-          <div><dt>Sponsor</dt><dd><a className="mono" href={payrollAddressUrl(milestone.sponsor)} target="_blank" rel="noreferrer">{shortHex(milestone.sponsor, 10, 8)}</a></dd></div>
-          <div><dt>Builder</dt><dd><a className="mono" href={payrollAddressUrl(milestone.builder)} target="_blank" rel="noreferrer">{shortHex(milestone.builder, 10, 8)}</a></dd></div>
-          <div><dt>Created</dt><dd>{new Date(Number(milestone.createdAt) * 1000).toLocaleString()}</dd></div>
-          <div><dt>Metadata root</dt><dd className="mono">{shortHex(milestone.metadataHash, 10, 8)}</dd></div>
-          <div><dt>Evidence root</dt><dd className="mono">{isZeroHandle(milestone.finalEvidenceRoot) ? 'not finalized' : shortHex(milestone.finalEvidenceRoot, 10, 8)}</dd></div>
-        </dl>
-        <h3>Split table</h3>
-        <div className={styles.splitList}>
-          {splits.map((split) => (
-            <div key={split.wallet} className={styles.splitItem}>
-              <a className="mono" href={payrollAddressUrl(split.wallet)} target="_blank" rel="noreferrer">{shortHex(split.wallet, 10, 8)}</a>
-              <strong>{(split.shareBps / 100).toFixed(2)}%</strong>
+      <div className={styles.details} style={{ borderTop: 'none' }}>
+        <DetailsSection splits={splits} milestone={milestone} milestoneHash={milestoneHash} />
+      </div>
+    </>
+  );
+}
+
+function weaveCaption(phase: string, ballots: number, resultConfirmed = false) {
+  const threads = `${ballots} thread${ballots === 1 ? '' : 's'} = ${ballots} ballot${ballots === 1 ? '' : 's'}`;
+  if (phase === 'released') return `${threads} · Bound edge: verified · Double hem: released`;
+  if (phase === 'refunded') return resultConfirmed
+    ? `${threads} · Bound edge: rejected · Return stitch: refunded`
+    : `${threads} · Return stitch: timed out`;
+  if (phase === 'verified' || phase === 'rejected') return `${threads} · Bound edge: proven`;
+  if (phase === 'awaiting-proof') return `${threads} · Proof pending`;
+  if (ballots > 0) return threads;
+  return 'No ballots yet · escrow staged';
+}
+
+function DetailsSection({ splits, milestone, milestoneHash }: {
+  splits: PayrollSplitInput[];
+  milestone: PayrollFullMilestone;
+  milestoneHash: Hex;
+}) {
+  return (
+    <>
+      <details className={styles.details}>
+        <summary>Public terms &amp; split table</summary>
+        <div className={styles.detailsBody}>
+          <div className={styles.twoCol}>
+            <dl className={styles.termList}>
+              <div><dt>Sponsor</dt><dd><a href={payrollAddressUrl(milestone.sponsor)} target="_blank" rel="noreferrer">{shortHex(milestone.sponsor, 10, 8)}</a></dd></div>
+              <div><dt>Builder</dt><dd><a href={payrollAddressUrl(milestone.builder)} target="_blank" rel="noreferrer">{shortHex(milestone.builder, 10, 8)}</a></dd></div>
+              <div><dt>Created</dt><dd>{new Date(Number(milestone.createdAt) * 1000).toLocaleString()}</dd></div>
+              <div><dt>Metadata root</dt><dd>{shortHex(milestone.metadataHash, 10, 8)}</dd></div>
+              <div><dt>Evidence root</dt><dd>{isZeroHandle(milestone.finalEvidenceRoot) ? 'not finalized' : shortHex(milestone.finalEvidenceRoot, 10, 8)}</dd></div>
+              <div><dt>Milestone</dt><dd><a href={`${BSC_TESTNET_SCAN}/readContract?a=${BNB_PAYROLL.payroll}`} target="_blank" rel="noreferrer">{shortHex(milestoneHash, 12, 10)}</a></dd></div>
+            </dl>
+            <div className={styles.splitList}>
+              {splits.map((split) => (
+                <div key={split.wallet} className={styles.splitItem}>
+                  <a href={payrollAddressUrl(split.wallet)} target="_blank" rel="noreferrer">{shortHex(split.wallet, 10, 8)}</a>
+                  <strong>{(split.shareBps / 100).toFixed(2)}%</strong>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </aside>
-    </section>
+      </details>
+    </>
   );
 }
 
 function PrivacyLens({ isSponsor, isBuilder, isVerifier }: { isSponsor: boolean; isBuilder: boolean; isVerifier: boolean }) {
   return (
-    <section className={styles.lens}>
+    <div>
       <div className={styles.lensHeader}>
         <EyeOff size={18} />
         <div>
@@ -206,7 +329,7 @@ function PrivacyLens({ isSponsor, isBuilder, isVerifier }: { isSponsor: boolean;
           <h3>Public observer</h3>
           <ul>
             <li>Sees sponsor, builder, payees, deadline, split bps, verifier count and final boolean.</li>
-            <li>Cannot infer funded amount, individual ballots, confidence, weighted tally, payout or refund amount.</li>
+            <li>Amounts, votes, confidence and tallies are encrypted on this contract. A matching public wrap can still reveal the amount.</li>
             <li>BscScan shows ciphertext handles, not plaintext compensation.</li>
           </ul>
         </div>
@@ -232,7 +355,7 @@ function PrivacyLens({ isSponsor, isBuilder, isVerifier }: { isSponsor: boolean;
         <RoleBadge label="Builder" active={isBuilder} />
         <RoleBadge label="Registered verifier" active={isVerifier} />
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -254,7 +377,7 @@ function DecryptableTokenBalance({ account }: { account: Address }) {
     <div className={styles.balanceBox}>
       <div>
         <span>Shielded cUSDC balance</span>
-        <strong>{balance.data !== undefined ? formatUsdc(balance.data) : 'encrypted'}</strong>
+        <strong>{decryptEnabled && permit.data === true && balance.data !== undefined ? formatUsdc(balance.data) : 'encrypted'}</strong>
       </div>
       <button type="button" onClick={() => void authorize().catch(() => undefined)} disabled={grantPermit.isPending || balance.isFetching}>
         {grantPermit.isPending || balance.isFetching ? <RefreshCw size={14} className={styles.spin} /> : <Eye size={14} />}
@@ -408,6 +531,10 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
     <section className={styles.actionPanel} id="sponsor-controls">
       <div className={styles.panelTitle}><WalletCards size={19} /><div><h2>Sponsor controls</h2><p>Prepare shielded liquidity, then move only ciphertext into escrow.</p></div></div>
 
+      <DecryptableTokenBalance key={address} account={address} />
+
+      {!fundingClosed && (
+      <>
       <div className={styles.stepCard}>
         <div className={styles.stepHeader}><span>1</span><h3>Prepare demo liquidity</h3></div>
         <div className={styles.twoCol}>
@@ -417,7 +544,6 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
         <div className={styles.balanceRow}>
           <span>Public USDCMock balance: <strong>{underlyingBalance.data !== undefined ? `${formatUnits(underlyingBalance.data, 6)} USDC` : '—'}</strong></span>
         </div>
-        <DecryptableTokenBalance account={address} />
         <div className={styles.buttonRow}>
           <button type="button" onClick={mint} disabled={mintTx.isBusy}>{txButtonLabel(mintTx.status, 'Mint test USDC')}</button>
           <button type="button" onClick={shieldFunds} disabled={shield.isPending}>{shield.isPending ? 'Approving + shielding…' : 'Shield into cUSDC'}</button>
@@ -442,14 +568,16 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
       <div className={styles.stepCard}>
         <div className={styles.stepHeader}><span>3</span><h3>Encrypt + fund escrow</h3></div>
         <label>Funding amount (cUSDC)<input inputMode="decimal" value={fundAmount} onChange={(event) => setFundAmount(event.target.value)} /></label>
-        <button type="button" onClick={fund} disabled={fundTx.isBusy || encrypt.isPending || fundingClosed}>
-          <LockKeyhole size={15} /> {encrypt.isPending ? 'Generating encrypted input…' : txButtonLabel(fundTx.status, fundingClosed ? 'Funding closed' : 'Encrypt amount + fund milestone')}
+        <button type="button" onClick={fund} disabled={fundTx.isBusy || encrypt.isPending}>
+          <LockKeyhole size={15} /> {encrypt.isPending ? 'Generating encrypted input…' : txButtonLabel(fundTx.status, 'Encrypt amount + fund milestone')}
         </button>
         <TxFeedback status={fundTx.status} error={fundTx.error} hash={fundTx.hash} />
       </div>
+      </>
+      )}
 
       <div className={styles.stepCard}>
-        <div className={styles.stepHeader}><span>4</span><h3>Selective escrow disclosure</h3></div>
+        <div className={styles.stepHeader}><span>{fundingClosed ? '1' : '4'}</span><h3>Selective escrow disclosure</h3></div>
         <p>Grant ACL rights only to participants who need to verify funding adequacy. The public still sees a ciphertext handle.</p>
         <div className={styles.viewerInput}>
           <input className="mono" value={viewer} onChange={(event) => setViewer(event.target.value)} placeholder="Viewer 0x…" spellCheck={false} />
@@ -485,7 +613,9 @@ function VerifierPanel({ milestoneHash, milestone, isVerifier, hasVoted, evidenc
   const voteTx = usePayrollTx();
   const [approve, setApprove] = useState(true);
   const [confidence, setConfidence] = useState('85');
-  const [evidence, setEvidence] = useState('ipfs://evidence-bundle-or-0g-storage-reference');
+  const [evidence, setEvidence] = useState('');
+  const [ghSnap, setGhSnap] = useState<PullEvidence | null>(null);
+  const appliedDigest = useRef('');
   const [actionError, setActionError] = useState<string | null>(null);
   const votingOpen = now >= Number(milestone.deadline) && !milestone.finalized;
 
@@ -567,10 +697,29 @@ function VerifierPanel({ milestoneHash, milestone, isVerifier, hasVoted, evidenc
           <label className={styles.fieldLabel}>Encrypted confidence: {confidence}/100
             <input type="range" min="1" max="100" value={confidence} onChange={(event) => setConfidence(event.target.value)} />
           </label>
+          <GitHubEvidence onChange={(m) => {
+            setGhSnap(m);
+            if (!m && appliedDigest.current && evidence === appliedDigest.current) {
+              setEvidence('');
+              appliedDigest.current = '';
+            }
+          }} />
+          {ghSnap && (
+            <button type="button" className={styles.ghostBtn} onClick={() => {
+              const d = evidenceDigest(ghSnap);
+              appliedDigest.current = d;
+              setEvidence(d);
+            }}>
+              Use manifest digest <span className="mono">{evidenceDigest(ghSnap)}</span>
+            </button>
+          )}
           <label className={styles.fieldLabel}>Evidence URI or note (public root only)
-            <textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} rows={3} />
+            <textarea value={evidence} onChange={(event) => {
+              appliedDigest.current = '';
+              setEvidence(event.target.value);
+            }} rows={3} />
           </label>
-          <div className={styles.rootPreview}>Evidence root <span className="mono">{shortHex(evidenceRootFromInput(evidence || 'empty'), 10, 8)}</span></div>
+          <div className={styles.rootPreview}>{evidence.trim() ? <>Evidence root <span className="mono">{shortHex(evidenceRootFromInput(evidence), 10, 8)}</span></> : 'No evidence selected'}</div>
           <button className={styles.primaryAction} type="button" onClick={submit} disabled={!votingOpen || voteTx.isBusy || encrypt.isPending}>
             <Vote size={16} /> {encrypt.isPending ? 'Encrypting ballot + confidence…' : txButtonLabel(voteTx.status, votingOpen ? 'Submit encrypted verdict' : 'Wait for evidence deadline')}
           </button>
@@ -582,7 +731,7 @@ function VerifierPanel({ milestoneHash, milestone, isVerifier, hasVoted, evidenc
   );
 }
 
-function SettlementPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; milestone: PayrollFullMilestone; now: number }) {
+function SettlementPanel({ milestoneHash, milestone, now, onSettled }: { milestoneHash: Hex; milestone: PayrollFullMilestone; now: number; onSettled?: (hash: Hex) => void }) {
   const ensureBsc = useEnsureBscTestnet();
   const decryptPublic = useDecryptPublicValues();
   const confirmTx = usePayrollTx();
@@ -616,7 +765,7 @@ function SettlementPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex
     setActionError(null);
     try {
       await ensureBsc();
-      await settleTx.run(() =>
+      const hash = await settleTx.run(() =>
         settleTx.writeContractAsync({
           chainId: BNB_TESTNET_CHAIN_ID,
           address: BNB_PAYROLL.payroll,
@@ -625,6 +774,9 @@ function SettlementPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex
           args: [milestoneHash],
         }),
       );
+      // once settled the panel unmounts — hand the confirmed hash to the
+      // parent so the receipt keeps its proof link
+      if (hash) onSettled?.(hash);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
     }
@@ -676,7 +828,7 @@ function SettlementPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex
   );
 }
 
-function CiphertextPanel({ milestone, viewers }: { milestone: PayrollFullMilestone; viewers: Address[] }) {
+function CiphertextPanel({ milestone, viewers, canDecrypt }: { milestone: PayrollFullMilestone; viewers: Address[]; canDecrypt: boolean }) {
   const { address } = useAccount();
   const [decryptRequested, setDecryptRequested] = useState(false);
   const permit = useHasPermit({ contractAddresses: [BNB_PAYROLL.payroll] });
@@ -686,7 +838,7 @@ function CiphertextPanel({ milestone, viewers }: { milestone: PayrollFullMilesto
       ? []
       : [{ encryptedValue: milestone.escrowedAmountHandle, contractAddress: BNB_PAYROLL.payroll }]
   ), [milestone.escrowedAmountHandle]);
-  const decrypt = useDecryptValues(inputs, { enabled: decryptRequested && inputs.length > 0 });
+  const decrypt = useDecryptValues(inputs, { enabled: canDecrypt && decryptRequested && permit.data === true && inputs.length > 0 });
   const clearEscrow = decrypt.data?.[milestone.escrowedAmountHandle];
   const escrowAmount = clearEscrow === undefined ? undefined : BigInt(String(clearEscrow));
 
@@ -722,17 +874,19 @@ function CiphertextPanel({ milestone, viewers }: { milestone: PayrollFullMilesto
         </div>
       </div>
 
+      {canDecrypt && (
       <div className={styles.decryptBox}>
         <div>
           <span>Authorized escrow decryption</span>
-          <strong>{escrowAmount !== undefined ? formatUsdc(escrowAmount) : 'encrypted'}</strong>
+          <strong>{decryptRequested && permit.data === true && escrowAmount !== undefined ? formatUsdc(escrowAmount) : 'encrypted'}</strong>
         </div>
         <button type="button" onClick={() => void decryptEscrow().catch(() => undefined)} disabled={grantPermit.isPending || decrypt.isFetching || inputs.length === 0}>
           {grantPermit.isPending || decrypt.isFetching ? <RefreshCw size={14} className={styles.spin} /> : <Eye size={14} />}
           {permit.data === true ? 'Decrypt escrow' : 'Authorize + decrypt escrow'}
         </button>
       </div>
-      {(grantPermit.error || decrypt.error) && (
+      )}
+      {canDecrypt && (grantPermit.error || decrypt.error) && (
         <div className={styles.error}>{grantPermit.error?.message || decrypt.error?.message}</div>
       )}
       {address && !viewers.some((viewer) => viewer.toLowerCase() === address.toLowerCase()) && address.toLowerCase() !== milestone.sponsor.toLowerCase() && (
@@ -754,6 +908,7 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
   const now = useNowSeconds();
   const data = useSealedPayrollData(milestoneHash);
   const [metadata, setMetadata] = useState<StoredPayrollMetadata | null>(null);
+  const [settledTxHash, setSettledTxHash] = useState<Hex | undefined>();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMetadata(recallPayrollMetadata(milestoneHash)), 0);
@@ -762,20 +917,29 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
 
   if (data.isLoading) {
     return (
-      <div className={styles.page}>
-        <div className={styles.loading}><RefreshCw size={18} className={styles.spin} /> Reading encrypted milestone state from BSC testnet…</div>
+      <div className={styles.loading}><RefreshCw size={18} className={styles.spin} /> Reading encrypted milestone state from BSC testnet…</div>
+    );
+  }
+
+  if (data.error && !data.milestone) {
+    return (
+      <div className={styles.notFound}>
+        <h1>Receipt unreadable right now</h1>
+        <p>The BSC testnet RPC did not answer. This is a transport failure, not proof the milestone is missing.</p>
+        <p className={styles.error}>{data.error.message}</p>
+        <button type="button" className={styles.ctaGhost} onClick={() => void data.refetch()}>
+          <RefreshCw size={14} /> Retry
+        </button>
       </div>
     );
   }
 
   if (!data.milestone) {
     return (
-      <div className={styles.page}>
-        <div className={styles.notFound}>
-          <h1>Milestone not found</h1>
-          <p>No sealed payroll milestone exists at <span className="mono">{shortHex(milestoneHash, 14, 12)}</span> on the deployed BSC testnet contract.</p>
-          <Link href="/confidential/payroll" className={styles.primaryLink}>Create a sealed payroll milestone</Link>
-        </div>
+      <div className={styles.notFound}>
+        <h1>Milestone not found</h1>
+        <p>No sealed payroll milestone exists at <span className="mono">{shortHex(milestoneHash, 14, 12)}</span> on the deployed BSC testnet contract.</p>
+        <Link href="/confidential/payroll" className={styles.primaryLink}>Create a sealed payroll milestone</Link>
       </div>
     );
   }
@@ -783,13 +947,19 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
   const milestone = data.milestone;
   const funded = !isZeroHandle(milestone.escrowedAmountHandle);
   const phase = payrollPhase(milestone, funded, now);
+  const settled = milestone.released || milestone.refunded;
   const isSponsor = Boolean(address && address.toLowerCase() === milestone.sponsor.toLowerCase());
   const isBuilder = Boolean(address && address.toLowerCase() === milestone.builder.toLowerCase());
+  const isViewer = Boolean(address && data.viewers.some((v) => v.toLowerCase() === address.toLowerCase()));
+  const isPayee = Boolean(address && data.splits.some((s) => s.wallet.toLowerCase() === address.toLowerCase()));
+  const canDecryptEscrow = isConnected && funded && !settled && (isSponsor || isViewer);
+  const showOwnBalance = (isPayee && !isSponsor) || (isSponsor && settled);
+  const settlementOpen = !settled && (milestone.finalized || now >= Number(milestone.deadline) + 7 * 86_400);
 
   return (
-    <div className={styles.page}>
+    <>
       <NetworkBanner />
-      <OverviewPanel
+      <ReceiptHero
         milestoneHash={milestoneHash}
         milestone={milestone}
         splits={data.splits}
@@ -800,25 +970,70 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
         weightedThreshold={data.weightedThreshold}
         metadata={metadata}
       />
-      <PrivacyLens isSponsor={isSponsor} isBuilder={isBuilder} isVerifier={data.isVerifier} />
+
       {!isConnected && (
         <div className={styles.connectNotice}>
-          <WalletCards size={18} /> Connect a sponsor, builder, verifier, or observer wallet. Read-only inspection works without signing.
+          <WalletCards size={18} /> Read-only inspection works without a wallet. Connect a sponsor, verifier, or observer wallet for actions.
         </div>
       )}
+
+      {data.error && (
+        <div className={styles.networkBanner}>
+          <span>Some chain reads failed — showing the last complete snapshot.</span>
+          <button type="button" onClick={() => void data.refetch()}><RefreshCw size={12} /> Retry</button>
+        </div>
+      )}
+
+      {settledTxHash && (
+        <a className={styles.txLink} href={payrollTxUrl(settledTxHash)} target="_blank" rel="noreferrer">
+          Settlement transaction confirmed on BscScan <ArrowRight size={13} />
+        </a>
+      )}
+
       <div className={styles.actionGrid}>
-        <SponsorPanel milestoneHash={milestoneHash} milestone={milestone} now={now} />
-        <VerifierPanel
-          milestoneHash={milestoneHash}
-          milestone={milestone}
-          isVerifier={data.isVerifier}
-          hasVoted={data.hasVoted}
-          evidenceRoot={data.evidenceRoot}
-          now={now}
-        />
-        <SettlementPanel milestoneHash={milestoneHash} milestone={milestone} now={now} />
+        {isConnected && isSponsor && !settled && <SponsorPanel milestoneHash={milestoneHash} milestone={milestone} now={now} />}
+        {isConnected && data.isVerifier && !settled && (
+          <VerifierPanel
+            milestoneHash={milestoneHash}
+            milestone={milestone}
+            isVerifier={data.isVerifier}
+            hasVoted={data.hasVoted}
+            evidenceRoot={data.evidenceRoot}
+            now={now}
+          />
+        )}
+        {isConnected && settlementOpen && (
+          <SettlementPanel milestoneHash={milestoneHash} milestone={milestone} now={now} onSettled={setSettledTxHash} />
+        )}
       </div>
-      <CiphertextPanel milestone={milestone} viewers={data.viewers} />
-    </div>
+
+      {isConnected && showOwnBalance && address && (
+        <section className={styles.actionPanel}>
+          <div className={styles.panelTitle}>
+            <WalletCards size={19} />
+            <div><h2>Your token balance</h2><p>Your own cUSDC balance — not the individual payout, which stays encrypted.</p></div>
+          </div>
+          <DecryptableTokenBalance key={address} account={address} />
+        </section>
+      )}
+
+      <details className={styles.details}>
+        <summary>Privacy lens — who can see what</summary>
+        <div className={styles.detailsBody}>
+          <PrivacyLens isSponsor={isSponsor} isBuilder={isBuilder} isVerifier={data.isVerifier} />
+        </div>
+      </details>
+      <details className={styles.details}>
+        <summary>Ciphertext inspector</summary>
+        <div className={styles.detailsBody}>
+          <CiphertextPanel
+            key={`${milestoneHash}:${address ?? 'anon'}:${milestone.escrowedAmountHandle}`}
+            milestone={milestone}
+            viewers={data.viewers}
+            canDecrypt={canDecryptEscrow}
+          />
+        </div>
+      </details>
+    </>
   );
 }

@@ -114,7 +114,9 @@
     }
   },
   "plaintextDemoValues": {
-    "finalVerdict": "true"
+    "finalVerdict": "true",
+    "builderBalanceAfterRelease": "17.5",
+    "collaboratorBalanceAfterRelease": "7.5"
   },
   "chainId": 97,
   "rpc": "https://bsc-testnet-rpc.publicnode.com",
@@ -174,7 +176,7 @@
     "inputProofHexLength": 462
   },
   "handles": {
-    "escrowedAmount": "0x7446bf50d10b501f8cee6b29a34d67f1aa4fce7721ff00000000000000610500",
+    "escrowedAmount": "0x9d01b045db865f4775b58382848ec48ccce9a294b2ff00000000000000610500",
     "verifiedVotes": "0xe3c36871cb50c1048774e186dd58edb4ac0525ac28ff00000000000000610200",
     "weightedTally": "0x23e956d86339557fd792226712ecddbc007091c028ff00000000000000610400",
     "finalVerdict": "0x5180eedc902c803f574fc42b4dce1a5269c29e3018ff00000000000000610000",
@@ -187,10 +189,10 @@
     "finalized": true,
     "finalEvidenceRoot": "0xa7d355d70c79c72ef908d19ef7eda0dfe2fe06f81054f0ed2ec566cd5af07f47"
   },
-  "result": "blocked-gateway",
+  "result": "success",
   "publicDecryption": {
     "abiEncodedClearValues": "0x0000000000000000000000000000000000000000000000000000000000000001",
-    "decryptionProofBytes": 1044
+    "decryptionProofBytes": 521
   },
-  "error": "GATEWAY_CIPHERTEXT_NOT_READY for recipient payout balances: 0x735e8c5be71f9c1b5dbfc52c40ae7a14a16ef9e5c0ff00000000000000610500, 0x818d935f24fd6481a3ea8b97ed0be6458993ab5e5cff00000000000000610500. Coprocessor material consensus is still pending; rerun this resumable script later instead of redesigning the contract."
+  "completedAt": "2026-12-25T00:58:02.032Z"
 }

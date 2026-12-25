@@ -1,133 +1,83 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Weft — Milestone release for program offices';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const ACCENT = '#6c6cf5';
-const ACCENT_2 = '#8b8ef5';
-
-// A small woven lattice (warp × weft) — the Weft mark, built from divs so
-// it renders reliably under Satori (which doesn't draw <svg>).
-function WeaveLattice() {
-  const N = 7;
-  const cells = [];
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      const on = (r + c) % 2 === 0;
-      cells.push(
-        <div
-          key={`${r}-${c}`}
-          style={{
-            width: 24,
-            height: 24,
-            borderRadius: 7,
-            background: on ? ACCENT : 'rgba(255,255,255,0.08)',
-            border: on ? 'none' : '1px solid rgba(255,255,255,0.12)',
-          }}
-        />
-      );
-    }
-  }
+// static woven motif: sine bands built from thin slices (no svg in satori)
+function Sine({ color, amp, phase, y, thickness }: { color: string; amp: number; phase: number; y: number; thickness: number }) {
+  const slices = 72;
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', width: 7 * 24 + 6 * 8, gap: 8, opacity: 0.92 }}>
-      {cells}
+    <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', display: 'flex', alignItems: 'flex-start' }}>
+      {Array.from({ length: slices }, (_, i) => {
+        const u = i / (slices - 1);
+        const yy = y + amp * Math.sin(u * Math.PI * 4.2 + phase) + 14 * Math.cos(u * Math.PI * 2.6 - phase);
+        return (
+          <div
+            key={i}
+            style={{
+              width: 500 / slices + 1,
+              height: thickness,
+              marginTop: yy,
+              background: color,
+              flexShrink: 0,
+            }}
+          />
+        );
+      })}
     </div>
   );
 }
 
-export default function OpengraphImage() {
+export default function Image() {
   return new ImageResponse(
     (
       <div
         style={{
-          height: '100%',
           width: '100%',
+          height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#181a30',
-          color: '#e8e8f2',
-          fontFamily: 'sans-serif',
-          padding: 80,
+          background: '#f6f3eb',
+          color: '#181c23',
+          fontFamily: 'Georgia, serif',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {/* soft accent glows (solid translucent circles — Satori-safe) */}
-        <div
-          style={{
-            position: 'absolute',
-            top: -220,
-            left: -160,
-            width: 620,
-            height: 620,
-            borderRadius: 9999,
-            background: 'rgba(108,108,245,0.30)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            bottom: -260,
-            right: -200,
-            width: 720,
-            height: 720,
-            borderRadius: 9999,
-            background: 'rgba(108,108,245,0.16)',
-          }}
-        />
-
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 44 }}>
-          <WeaveLattice />
+        {/* flowing weave, bound to the right */}
+        <div style={{ position: 'absolute', left: 700, top: 0, width: 500, height: '100%', display: 'flex', overflow: 'hidden' }}>
+          <Sine color="rgba(25,60,166,.16)" amp={120} phase={0.4} y={330} thickness={120} />
+          <Sine color="rgba(25,60,166,.5)" amp={110} phase={1.1} y={300} thickness={56} />
+          <Sine color="rgba(24,28,35,.7)" amp={100} phase={2.0} y={360} thickness={22} />
+          <Sine color="#efe9d8" amp={105} phase={1.5} y={350} thickness={14} />
+          <Sine color="#193ca6" amp={95} phase={0.2} y={390} thickness={8} />
+          <Sine color="#b23818" amp={90} phase={2.6} y={420} thickness={5} />
         </div>
 
-        <div
-          style={{
-            fontSize: 28,
-            letterSpacing: 6,
-            color: ACCENT_2,
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            marginBottom: 16,
-          }}
-        >
-          Milestone release for program offices
+        {/* masthead */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '44px 56px 0', fontSize: 22, letterSpacing: 3, position: 'relative' }}>
+          <span style={{ fontStyle: 'italic', fontWeight: 700 }}>Weft</span>
+          <span style={{ fontFamily: 'monospace', fontSize: 18 }}>MILESTONE VERIFICATION</span>
         </div>
 
-        <div style={{ fontSize: 108, fontWeight: 800, letterSpacing: -2, lineHeight: 1 }}>Weft</div>
-
-        <div style={{ fontSize: 38, color: '#e8e8f2', marginTop: 22, fontWeight: 500 }}>
-          Fund milestones. Release on evidence.
+        {/* headline */}
+        <div style={{ display: 'flex', flexDirection: 'column', padding: '0 56px', marginTop: 150, position: 'relative' }}>
+          <div style={{ fontSize: 84, lineHeight: 1.05, letterSpacing: -3, display: 'flex', flexDirection: 'column' }}>
+            <span>Proof of work.</span>
+            <span style={{ fontStyle: 'italic', color: '#193ca6' }}>Private pay.</span>
+          </div>
+          <div style={{ fontFamily: 'monospace', fontSize: 20, color: 'rgba(24,28,35,.72)', marginTop: 26 }}>
+            Sealed ballots · public verdicts · onchain settlement
+          </div>
         </div>
 
-        <div
-          style={{
-            fontSize: 24,
-            color: 'rgba(232,232,242,0.7)',
-            marginTop: 18,
-            maxWidth: 840,
-            textAlign: 'center',
-            lineHeight: 1.45,
-          }}
-        >
-          Agents verify checkable deliverables. Canton settles privately for issuers and funders.
-        </div>
-
-        <div
-          style={{
-            marginTop: 36,
-            fontSize: 20,
-            color: '#b6c2d4',
-            border: '1px solid rgba(255,255,255,0.15)',
-            borderRadius: 9999,
-            padding: '10px 22px',
-          }}
-        >
-          weft.persidian.com
+        {/* foot rule */}
+        <div style={{ position: 'absolute', left: 56, right: 56, bottom: 40, borderTop: '1px solid rgba(24,28,35,.4)', display: 'flex', justifyContent: 'space-between', paddingTop: 14, fontFamily: 'monospace', fontSize: 16, color: 'rgba(24,28,35,.6)' }}>
+          <span>weft.persidian.com</span>
+          <span>Woven public receipts</span>
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   );
 }

@@ -25,7 +25,7 @@ Use the real Foundry binary. On this machine `forge` in `~/.local/bin` is an unr
 `encrypted-types` git commit needed by fresh clones and CI; do not delete it when cleaning local dependency
 artifacts.
 
-Current local suite: 12 passing tests covering encrypted funding, operator approval, high/low-confidence quorum, ballot inflation resistance, encrypted split release, timeout refund, closed voting, and split validation.
+[Policy suite](test/WeftSealedPayroll.t.sol): 19 passing tests covering encrypted funding, operator approval, high/low-confidence quorum, affirmative confidence threshold, encrypted split release, timeout refund, closed voting, and split validation — plus boundary quorum/rejection, replay (settle-once), sponsor-only access, and single-vote registration checks.
 
 
 ## Live BSC testnet deployment — 2026-12-24

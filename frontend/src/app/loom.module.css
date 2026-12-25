@@ -1,0 +1,132 @@
+/* loom.module.css — the home exhibition spread. Shares .atelier palette via
+   the SiteFrame wrapper; everything below is scoped to the living loom page. */
+
+.spread { max-width: 1480px; margin: 0 auto; }
+
+/* — hero: printed spread, headline left / cloth bleeding right — */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  align-items: center; column-gap: 1vw;
+  padding: 36px 0 32px; min-height: 0;
+}
+.kicker {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--red);
+}
+.kicker svg { flex-shrink: 0; }
+.headline {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(3.1rem, 5.55vw, 5rem); line-height: 1.01;
+  letter-spacing: -.045em; margin: 20px 0 0;
+}
+.headline em { font-style: italic; font-weight: 400; color: var(--blue); }
+.lede {
+  font-size: 17px; line-height: 1.55; color: rgba(24,28,35,.82);
+  max-width: 34ch; margin: 26px 0 0;
+}
+.actions { display: flex; align-items: center; gap: 22px; margin-top: 30px; flex-wrap: wrap; }
+.cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: #f6f3eb; font-family: var(--mono);
+  font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 14px 20px; text-decoration: none; min-height: 44px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover { background: var(--blue); }
+  .linkbtn:hover { color: var(--blue); }
+}
+.cta:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  .cta:active, .stop button:active .l { transform: none; }
+  .cta:active { background: var(--blue); }
+}
+.linkbtn {
+  font-size: 14px; color: var(--ink); text-decoration: underline;
+  text-underline-offset: 4px; padding: 10px 0;
+}
+
+.artWrap { position: relative; margin-right: -6%; }
+.artWrap canvas { display: block; width: 100%; height: auto; }
+.artCaption {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em;
+  color: rgba(24,28,35,.66); padding: 10px 4.5% 0 0; margin-top: 6px;
+}
+.artCaption .capTag { color: var(--red); letter-spacing: .12em; text-transform: uppercase; }
+
+/* — the five-stop ruled timeline — */
+.timeline { border-top: 1px solid var(--ink); padding: 20px 0 26px; }
+.stops {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none; margin: 0; padding: 0; position: relative;
+}
+.stops::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 7px;
+  border-top: 1px solid rgba(24,28,35,.35);
+}
+.stop { position: relative; }
+.stop button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  width: 100%; background: none; border: 0; padding: 22px 14px 6px 0;
+  font: inherit; text-align: left; cursor: pointer; min-height: 56px; color: inherit;
+}
+.stop button::before {
+  content: ''; position: absolute; top: 3px; left: 0;
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1px solid var(--ink); background: var(--paper, #f6f3eb);
+}
+.stop button[aria-pressed='true']::before { background: var(--red); border-color: var(--red); }
+.stop .n { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: rgba(24,28,35,.55); }
+.stop .l { font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.stop button[aria-pressed='true'] .l { color: var(--red); }
+.stop button:focus-visible, .linkbtn:focus-visible { color: var(--blue); }
+@media (prefers-reduced-motion: no-preference) {
+  .stop button:active .l { transform: translateY(1px); }
+}
+.stop .l { display: inline-block; }
+@media (hover: hover) and (pointer: fine) {
+  .stop button:hover .l { color: var(--blue); }
+  .stop button[aria-pressed='true']:hover .l { color: var(--red); }
+}
+.event {
+  display: flex; justify-content: space-between; gap: 18px; align-items: baseline;
+  border-top: 1px solid rgba(24,28,35,.35); padding-top: 14px; margin-top: 8px;
+  font-size: 14.5px; line-height: 1.5;
+}
+.event p { margin: 0; max-width: 68ch; }
+.event strong { font-family: var(--serif); font-size: 17px; }
+.event a {
+  font-family: var(--mono); font-size: 12px; color: var(--blue); white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 3px; padding: 8px 0;
+}
+
+/* — downpage: portfolio sample + ruled index — */
+.index { border-top: 1px solid var(--ink); padding: 26px 0 60px; }
+.index h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 14px; font-weight: 700; }
+.indexRow {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 12px 0; border-top: 1px solid rgba(24,28,35,.3); text-decoration: none; color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .indexRow:hover .t { color: var(--blue); }
+}
+.indexRow .t { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+.indexRow .d { font-size: 13.5px; color: rgba(24,28,35,.7); text-align: right; }
+.indexRow .d, .indexRow .t { overflow-wrap: anywhere; }
+
+@media (max-width: 840px) {
+  .spread { padding: 0; }
+  .hero { grid-template-columns: 1fr; padding: 26px 0 14px; row-gap: 10px; min-height: 0; }
+  .hero .headline { font-size: clamp(38px, 12.5vw, 56px); margin-top: 12px; }
+  .lede { font-size: 15px; margin-top: 14px; max-width: none; }
+  .actions { margin-top: 16px; gap: 14px; }
+  .cta { font-size: 12px; padding: 12px 14px; }
+  .artWrap { margin-right: 0; }
+  .artCaption { font-size: 10.5px; }
+  .stops { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .stop button { padding: 20px 6px 4px 0; min-height: 48px; }
+  .stop .l { font-size: 12.5px; }
+  .event { flex-direction: column; gap: 4px; font-size: 13.5px; }
+  .indexRow .d { max-width: 46%; }
+}

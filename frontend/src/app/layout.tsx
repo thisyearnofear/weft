@@ -1,16 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
 import './globals.css';
 import '@rainbow-me/rainbowkit/styles.css';
-import styles from './layout.module.css';
 import { Providers } from '@/lib/providers';
-import { ConnectButton } from '@/components/ConnectButton';
-import { Nav } from '@/components/Nav';
-import { Footer } from '@/components/Footer';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { ClientToasts } from '@/components/ClientToasts';
-import { SmoothScroll } from '@/components/SmoothScroll';
-import { GuidedDemoLauncher } from '@/components/GuidedDemoLauncher';
+import { SiteFrame } from '@/components/SiteFrame';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -48,23 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <Providers>
-          <SmoothScroll />
-          <a href="#main-content" className={styles.skipLink}>Skip to content</a>
-          <header className={styles.header} role="banner">
-            <Link href="/" className={styles.logo}>
-              ⬡ Weft
-            </Link>
-            <Nav />
-            <ConnectButton />
-          </header>
-          <main id="main-content" className={styles.main}>
-            <ErrorBoundary>
-              {children}
-            </ErrorBoundary>
-          </main>
-          <Footer />
-          <ClientToasts />
-          <GuidedDemoLauncher />
+          <SiteFrame>{children}</SiteFrame>
         </Providers>
       </body>
     </html>

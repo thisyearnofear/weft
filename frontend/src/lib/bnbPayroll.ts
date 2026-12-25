@@ -124,6 +124,8 @@ export function payrollMetadataHash(input: {
   note?: string;
   amountHint?: string;
   createdAt: number;
+  githubEvidenceRoot?: Hex;
+  githubIssue?: string;
 }) {
   return keccak256(stringToBytes(JSON.stringify(input)));
 }
@@ -153,6 +155,8 @@ export type StoredPayrollMetadata = {
   note?: string;
   amountHint?: string;
   createdAt: number;
+  githubEvidenceRoot?: Hex;
+  githubIssue?: string;
 };
 
 export function rememberPayrollMetadata(hash: string, metadata: StoredPayrollMetadata) {

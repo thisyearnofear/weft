@@ -12,6 +12,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: "/canton", label: "Program ops (post-award)" },
       { href: "/sponsor", label: "Program dashboard" },
+      { href: "/confidential/payroll", label: "Sealed payroll", native: true },
       { href: "/explorer", label: "Explorer" },
       { href: "/activity", label: "Activity" },
     ],
@@ -21,7 +22,6 @@ const FOOTER_GROUPS = [
     links: [
       { href: "/create-milestone", label: "Builder create (0G Testnet)" },
       { href: "/observability", label: "Agent observatory" },
-      { href: "/confidential/payroll", label: "Sealed payroll (BSC)" },
       { href: "/confidential", label: "Confidential vault" },
       { href: "/explorer#fhe-demos", label: "Confidential demos (Sepolia)" },
       { href: "/verifiers", label: "Verifiers" },
@@ -50,11 +50,17 @@ export function Footer() {
           {FOOTER_GROUPS.map((group) => (
             <nav key={group.label} className={styles.group} aria-label={group.label}>
               <span className={styles.groupLabel}>{group.label}</span>
-              {group.links.map((link) => (
-                <Link key={link.href} href={link.href} className={styles.link}>
-                  {link.label}
-                </Link>
-              ))}
+              {group.links.map((link) =>
+                link.native ? (
+                  <a key={link.href} href={link.href} className={styles.link}>
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link key={link.href} href={link.href} className={styles.link}>
+                    {link.label}
+                  </Link>
+                )
+              )}
             </nav>
           ))}
         </div>

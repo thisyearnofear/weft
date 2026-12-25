@@ -9,7 +9,7 @@ import styles from "./Nav.module.css";
 
 // Primary nav: institutional rail first, then public read surfaces.
 // Builder create on 0G Testnet is a secondary wedge (not the front door).
-type NavLink = { href: string; label: string; external?: boolean };
+type NavLink = { href: string; label: string; external?: boolean; native?: boolean };
 type NavGroup = { label: string; links: NavLink[] };
 
 const NAV_GROUPS: NavGroup[] = [
@@ -19,6 +19,8 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/explorer", label: "Explorer" },
       { href: "/activity", label: "Activity" },
       { href: "/observability", label: "Observatory" },
+      // full-document navigation: the payroll route swaps COOP/COEP isolation
+      { href: "/confidential/payroll", label: "Sealed payroll", native: true },
     ],
   },
 ];
@@ -26,7 +28,6 @@ const NAV_GROUPS: NavGroup[] = [
 const DEV_LINKS: NavLink[] = [
   { href: "/create-milestone", label: "Builder create (0G Testnet)" },
   { href: "/verifiers", label: "Verifiers" },
-  { href: "/confidential/payroll", label: "Sealed payroll (BSC)" },
   { href: "/confidential", label: "Confidential vault" },
   { href: "/operations", label: "Operations" },
   { href: "/api/docs", label: "API docs" },
@@ -90,16 +91,27 @@ export function Nav() {
         {NAV_GROUPS.map((group, gi) => (
           <div key={group.label} className={styles.navGroup}>
             {gi > 0 && <span className={styles.navDivider} />}
-            {group.links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`${styles.navLink} ${isActive(link.href) ? styles.navLinkActive : ""}`}
-                aria-current={isActive(link.href) ? "page" : undefined}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {group.links.map((link) =>
+              link.native ? (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`${styles.navLink} ${isActive(link.href) ? styles.navLinkActive : ""}`}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`${styles.navLink} ${isActive(link.href) ? styles.navLinkActive : ""}`}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </div>
         ))}
 
@@ -186,6 +198,16 @@ export function Nav() {
                       {link.label}
                       <ExternalLink size={12} aria-hidden="true" />
                     </span>
+                  </a>
+                ) : link.native ? (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className={`${styles.mobileNavLink} ${isActive(link.href) ? styles.mobileNavLinkActive : ""}`}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive(link.href) ? "page" : undefined}
+                  >
+                    {link.label}
                   </a>
                 ) : (
                   <Link

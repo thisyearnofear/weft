@@ -263,7 +263,7 @@
   background: var(--c-accent-20);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .desktopNav {
     display: none;
   }

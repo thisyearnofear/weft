@@ -1,0 +1,40 @@
+# Weft Sealed Payroll: first-use study
+
+**Goal:** Can a contractor or sponsor explain a decision and verify its public record without help? This is not a recruitment list or a claim of adoption. Use an anonymous session label; keep identities, private messages and raw notes out of this repository.
+
+## Cold start (60 seconds)
+
+Recruit for one task, not a wallet connection. Use a public build of the same revision as the evidence. No downloads, funds, accounts, keys or extensions. Do not show the walkthrough, answer, or the demo video first.
+
+> Open the challenge, make your choice, and find out what happened to the second payment. Where, if anywhere, did you hesitate?
+
+After their first attempt, ask in order:
+
+1. Who got paid or refunded, and why? What would have happened with a simple majority?
+2. Can you show me the transaction that backs up your answer? How is it different from a timeout?
+3. Which facts did the contract reveal, and where did the numbers on the challenge come from?
+4. What, if anything, did changing the slider change outside the page?
+5. Think of the last milestone you delivered or approved. What would you need before trusting this receipt for that job?
+
+Do not coach during the task. Record first choice separately from understanding after reveal. If they get stuck, capture the exact point before offering help. Ask for separate explicit permission before publishing any quote, recording, or attribution.
+
+| Observation | Count as unaided only if the participant... |
+|---|---|
+| Decision | Explains why B misses the affirmative confidence requirement, not a veto |
+| Provenance | Finds the mined refund, not only the proof or simulator |
+| Privacy | Distinguishes published example inputs from public onchain facts and private amounts |
+| Control | Understands that the slider cannot change a recorded settlement |
+
+Report observed counts with denominators and device mix, including incomplete sessions. Aim for five sessions across mobile and desktop, including someone who approves work and someone who delivers it. General UX reviewers can find friction; don't count them as payroll customers. Do not call a public invitation, page view, or team QA a completed session.
+
+## Optional developer follow-up
+
+Give a willing developer the public PR example. Ask whether "merged" suffices if a required check failed. Have them point to the commit and the check they relied on, save the manifest, and compare the original and an edited copy with the original digest. Ask what else they would need to verify the evidence. This is not an evaluation of the historical contributor.
+
+## Separate, opt-in work-order pilot
+
+1. Agree on a real issue, a capped deliverable, acceptance criteria, named required CI checks and review deadline before work begins. Agree any real compensation separately; **mock tokens have no cash value**. Never imply testnet participation is paid work.
+2. Use an existing public contribution or a consensual scoped task. Have the contributor provide a public pull request. Record the commit and check snapshot, review missing or inconclusive checks, and distribute the exact same manifest out of band. Do not publish private client material.
+3. Have reviewers assess the deliverable independently. Document which inputs are real, which actors are team-operated, and any missing evidence. Only registered verifier wallets can submit; a volunteer testing the UI does not need one.
+4. Separately authorize any testnet funding, signatures and transactions. After settlement inspect the public receipt and the permitted account view separately. Sharing is optional and excludes notes, plaintext votes and decrypted balances.
+5. Record actual outcome, waiting states, unresolved issues and whether the sponsor wants to repeat. A PR inspection alone is not a payroll pilot.

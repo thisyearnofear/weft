@@ -12,7 +12,7 @@ interface DemoStep {
 }
 
 const STEPS: DemoStep[] = [
-  { label: "The problem", href: "/", blurb: "If an agent can release capital, it cannot be a black box." },
+  { label: "The problem", href: "/overview", blurb: "If an agent can release capital, it cannot be a black box." },
   { label: "Agent observatory", href: "/observability", blurb: "Watch the agent think — traces, LLM cost, evidence checks." },
   { label: "Operations", href: "/operations", blurb: "The agent earns 3% and spends it. Here are the books." },
   { label: "Explorer", href: "/explorer", blurb: "Browse every milestone and its evidence — including FHE demos." },
@@ -83,7 +83,7 @@ export function GuidedDemoLauncher() {
 
   if (!active) {
     // Only show the start button on the landing page
-    if (pathname !== "/") return null;
+    if (pathname !== "/overview") return null;
     return (
       <button type="button" className={styles.startBtn} onClick={start}>
         <Play size={14} />

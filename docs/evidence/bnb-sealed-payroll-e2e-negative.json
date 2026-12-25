@@ -97,10 +97,27 @@
       "explorer": "https://testnet.bscscan.com/tx/0x5e7919652e9416ae97a42ff4eccd32b7ca4ccbe25a7343ed2ad53a9748d67d54",
       "evidenceRoot": "0x0a764b85e83c1cfefd4364531ab0e609e3a9fefba59e1cb5a37783ccf04c439d",
       "evidence": "evidence/verifier-3-dissenting-review.json"
+    },
+    "confirmResult": {
+      "hash": "0xb5be433d873c0651393a09f4520fca0c1b0dad92c8e85e30d22c7f8de58b2a53",
+      "role": "sponsor",
+      "gasUsed": "410800",
+      "blockNumber": "150452843",
+      "explorer": "https://testnet.bscscan.com/tx/0xb5be433d873c0651393a09f4520fca0c1b0dad92c8e85e30d22c7f8de58b2a53"
+    },
+    "refundEncryptedEscrow": {
+      "hash": "0xab1c69f7dc5888579cb709427f0e7a1d168d1484a4d070f760b83d934073ac4f",
+      "role": "sponsor",
+      "gasUsed": "474957",
+      "blockNumber": "150452853",
+      "explorer": "https://testnet.bscscan.com/tx/0xab1c69f7dc5888579cb709427f0e7a1d168d1484a4d070f760b83d934073ac4f"
     }
   },
-  "plaintextDemoValues": {},
-  "result": "blocked-gateway",
+  "plaintextDemoValues": {
+    "finalVerdict": "false",
+    "sponsorBalanceAfterRefund": "250"
+  },
+  "result": "success",
   "chainId": 97,
   "rpc": "https://bsc-testnet-rpc.publicnode.com",
   "contracts": {
@@ -159,10 +176,11 @@
     "inputProofHexLength": 462
   },
   "handles": {
-    "escrowedAmount": "0x12ea561dcd9362c777d5216d2ac45bb3b5df19792eff00000000000000610500",
+    "escrowedAmount": "0x6ea671569e99c2f5ed63364953a1f381fd6468449dff00000000000000610500",
     "verifiedVotes": "0xd489409b31317c27b5d9bbc2f0dcf7aeb0ff478203ff00000000000000610200",
     "weightedTally": "0xeaad11e8d1e92f97b042d049e825fe37914abca635ff00000000000000610400",
-    "finalVerdict": "0x0675fb515d0de37ebf43b6ec80516e0ef7193f8b96ff00000000000000610000"
+    "finalVerdict": "0x0675fb515d0de37ebf43b6ec80516e0ef7193f8b96ff00000000000000610000",
+    "sponsorBalanceAfterRefund": "0x26de260880132efdb29eea55226613200b33c44592ff00000000000000610500"
   },
   "userDecryptionWarning": "GATEWAY_CIPHERTEXT_NOT_READY for sponsor escrow: 0x12ea561dcd9362c777d5216d2ac45bb3b5df19792eff00000000000000610500. Coprocessor material consensus is still pending; rerun this resumable script later instead of redesigning the contract.",
   "finalized": {
@@ -170,5 +188,9 @@
     "finalized": true,
     "finalEvidenceRoot": "0x0a764b85e83c1cfefd4364531ab0e609e3a9fefba59e1cb5a37783ccf04c439d"
   },
-  "error": "GATEWAY_CIPHERTEXT_NOT_READY for public verdict: 0x0675fb515d0de37ebf43b6ec80516e0ef7193f8b96ff00000000000000610000. Coprocessor material consensus is still pending; rerun this resumable script later instead of redesigning the contract."
+  "publicDecryption": {
+    "abiEncodedClearValues": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "decryptionProofBytes": 521
+  },
+  "completedAt": "2026-12-25T02:10:46.516Z"
 }
