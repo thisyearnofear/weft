@@ -35,12 +35,12 @@ export function LivingLoom() {
           <div className={styles.kicker}><ThreadMark /> Milestone verification</div>
           <h1 className={styles.headline}>Proof of work.<br /><em>Private pay.</em></h1>
           <p className={styles.lede}>
-            Two reviewers said yes. Should the contractor be paid? Try the rule
-            that decides without exposing individual votes or pay.
+            A client funds the job. Reviewers vote in private. Can you tell which job
+            pays the contractor?
           </p>
           <div className={styles.actions}>
             <Link className={styles.cta} href="/proof">
-              Try the decision challenge <ArrowUpRight size={15} />
+              Try it in 60 seconds <ArrowUpRight size={15} />
             </Link>
             <a className={styles.linkbtn} href={`/confidential/payroll/${EXAMPLE_HASH}`}>Inspect receipt</a>
           </div>
