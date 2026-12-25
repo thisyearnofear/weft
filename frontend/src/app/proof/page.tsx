@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { DecisionChallenge } from './DecisionChallenge';
 
 const PROOF_DESCRIPTION =
-  'Two jobs. Two yes votes each. Only one pays — can you tell which? Inspect the real testnet receipts. 60 seconds, no wallet.';
+  'Test tokens only. Predict a contractor payment, trace three sealed reviews and see what stays private. No wallet or real money.';
 
 export const metadata: Metadata = {
   title: 'Decision challenge',
