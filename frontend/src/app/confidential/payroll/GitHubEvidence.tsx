@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { keccak256 } from 'viem';
-import { Download, FileCheck2, GitPullRequest, RefreshCw } from 'lucide-react';
+import { Download, FileCheck2, RefreshCw } from 'lucide-react';
 import { collectPull, evidenceDigest, type PullEvidence } from '@/lib/payrollEvidence';
 import styles from './atelier.module.css';
 
@@ -28,23 +28,13 @@ export function GitHubEvidence({ onChange }: { onChange: (m: PullEvidence | null
   const [fileDigest, setFileDigest] = useState('');
   const [expected, setExpected] = useState('');
   const [verifyMsg, setVerifyMsg] = useState('');
+  const [mode, setMode] = useState<'pr' | 'compare'>('pr');
   const abortRef = useRef<AbortController | null>(null);
   const fileGen = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
-  const detailsRef = useRef<HTMLDetailsElement>(null);
 
-  // open the section when navigated to via #github
-  useEffect(() => {
-    const openIfAnchored = () => {
-      if (window.location.hash === '#github' && detailsRef.current) detailsRef.current.open = true;
-    };
-    openIfAnchored();
-    window.addEventListener('hashchange', openIfAnchored);
-    return () => {
-      window.removeEventListener('hashchange', openIfAnchored);
-      abortRef.current?.abort();
-    };
-  }, []);
+  // abort any in-flight read on unmount
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const clearSnapshot = (notice = '') => {
     abortRef.current?.abort();
@@ -123,11 +113,8 @@ export function GitHubEvidence({ onChange }: { onChange: (m: PullEvidence | null
   const failedRuns = snapshot?.checks.filter((c) => c.conclusion && BAD_CONCLUSIONS.has(c.conclusion)) ?? [];
 
   return (
-    <details className={styles.ghEvidence} id="github" ref={detailsRef}>
-      <summary>
-        <GitPullRequest size={16} /> Public GitHub pull request
-      </summary>
-      <div className={styles.ghBody}>
+    <div className={styles.ghEvidence}>
+      <div hidden={mode !== 'pr'} className={styles.ghBody}>
         <p className={styles.ghFine}>
           Loads a public pull request and its latest check-runs over the open
           GitHub API — no sign-in, nothing uploaded. A check-run snapshot is not
@@ -152,6 +139,11 @@ export function GitHubEvidence({ onChange }: { onChange: (m: PullEvidence | null
         </div>
         <p className={styles.ghFine}>Example: a merged pull request with mixed check results — not a payroll transaction.</p>
         {error && <p role="alert" className={styles.ghError}>{error}</p>}
+        <div className={styles.ghRow}>
+          <button type="button" className={styles.ghBtn} onClick={() => setMode('compare')}>
+            <FileCheck2 size={13} /> Compare a manifest
+          </button>
+        </div>
 
         {snapshot && (
           <div className={styles.ghCard}>
@@ -195,7 +187,9 @@ export function GitHubEvidence({ onChange }: { onChange: (m: PullEvidence | null
           </div>
         )}
 
-        <div className={styles.ghVerify}>
+        </div>
+
+        <div hidden={mode !== 'compare'} className={`${styles.ghBody} ${styles.ghVerify}`}>
           <p className={styles.ghFine}>
             Verify a manifest file you hold against the loaded snapshot or a
             pasted digest. Compares local bytes only — nothing is uploaded, and
@@ -227,8 +221,12 @@ export function GitHubEvidence({ onChange }: { onChange: (m: PullEvidence | null
             <button type="button" className={styles.ghBtn} onClick={compare}>Compare</button>
           </div>
           {verifyMsg && <p className={styles.ghFine} role="status">{verifyMsg}</p>}
+          <div className={styles.ghRow}>
+            <button type="button" className={styles.ghBtn} onClick={() => setMode('pr')}>
+              Return to pull request
+            </button>
+          </div>
         </div>
       </div>
-    </details>
   );
 }

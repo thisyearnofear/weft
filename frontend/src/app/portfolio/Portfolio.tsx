@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useReadContracts } from 'wagmi';
 import type { Abi, Hex } from 'viem';
@@ -14,7 +13,9 @@ import { drawWeave } from '../confidential/payroll/weave';
 import { useSavedReceipts } from '../confidential/payroll/ReceiptActions';
 import { EXAMPLE_HASH } from '../confidential/payroll/ReceiptReplay';
 import { LIMIT, REFUND_EXAMPLE, portfolioPath } from './selection';
+import { StitchProgress } from '@/components/StitchProgress';
 import styles from './portfolio.module.css';
+import jr from '../confidential/payroll/journey.module.css';
 
 const ID_RE = /^0x[0-9a-fA-F]{64}$/;
 
@@ -65,13 +66,35 @@ function PickThumb({ id }: { id: string }) {
   return <canvas ref={ref} className={styles.pickThumb} aria-hidden="true" />;
 }
 
-/** Chooser: pick public IDs for a shareable strip. No auto-save, no auto share. */
+/** Chooser: pick public IDs for a shareable strip. Two steps — pick, then review. */
 function Chooser({ initial = [], onReview }: { initial?: string[]; onReview?: (next: string[]) => void }) {
   const router = useRouter();
   const saved = useSavedReceipts();
   const [picked, setPicked] = useState<string[]>(initial.map((i) => i.toLowerCase()));
   const [paste, setPaste] = useState('');
   const [pasteError, setPasteError] = useState('');
+  const [step, setStep] = useState(1);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const mounted = useRef(false);
+  const reviewBtn = useRef<HTMLButtonElement>(null);
+  const backBtn = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    headRef.current?.focus();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [step]);
+
+  const removePicked = (id: string) => {
+    const idx = picked.indexOf(id);
+    setPicked((p) => p.filter((x) => x !== id));
+    // keep focus somewhere predictable after a removal
+    requestAnimationFrame(() => {
+      const list = document.getElementById('pick-review');
+      const next = list?.querySelector<HTMLButtonElement>(`li:nth-child(${Math.max(1, idx)}) button`);
+      (next ?? backBtn.current)?.focus();
+    });
+  };
 
   const candidates = useMemo(() => {
     const seen = new Set<string>();
@@ -110,60 +133,79 @@ function Chooser({ initial = [], onReview }: { initial?: string[]; onReview?: (n
 
   const full = picked.length >= LIMIT;
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Build a portfolio</h1>
-      <p className={styles.lede}>
-        Choose up to {LIMIT} receipts for one builder. Reviewing opens a link
-        with the selected public IDs. Anyone with it can see the wallets,
-        splits and evidence hashes.
-      </p>
-      <ul className={styles.pickList}>
-        {candidates.map((c) => {
-          const on = picked.includes(c.id);
-          return (
-            <li key={c.id}>
-              <label className={styles.pickRow}>
-                <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(c.id)} />
-                <PickThumb id={c.id} />
-                <span className={styles.pickText}>
-                  <span className={styles.pickId}>{shortHex(c.id, 10, 8)}</span>
-                  <span className={styles.pickNote}>{c.note}</span>
-                </span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-      <form className={styles.pasteRow} onSubmit={(e) => { e.preventDefault(); addPasted(); }}>
-        <input
-          value={paste}
-          onChange={(e) => setPaste(e.target.value)}
-          placeholder="Paste a milestone ID 0x…"
-          spellCheck={false}
-          className={styles.pasteInput}
-          aria-label="Paste a milestone ID"
-        />
-        <button type="submit" className={styles.ghostBtn}>Add</button>
-      </form>
-      {pasteError && <p role="alert" className={styles.error}>{pasteError}</p>}
-      {picked.length > 0 && (
-        <>
-          <details className={styles.reviewIds}>
-            <summary>Review selected IDs ({picked.length})…</summary>
-            <ul>
-              {picked.map((id) => (
-                <li key={id}>
-                  <span className={styles.fullId}>{id}</span>
-                  <button type="button" className={styles.inlineBtn} onClick={() => toggle(id)}>Remove</button>
-                </li>
-              ))}
-            </ul>
-          </details>
-          <p className={styles.review}>
-            {picked.length} receipt{picked.length === 1 ? '' : 's'} selected.{' '}
-            <button type="button" className={styles.solidBtn} onClick={review}>Review portfolio</button>
+    <div className={jr.stage}>
+      <div className={jr.progressWrap}><StitchProgress step={step} total={2} /></div>
+
+      {step === 1 && (
+        <div className={styles.page} style={{ maxWidth: 'none', padding: 0 }}>
+          <p className={jr.kicker}>Woven portfolio · BSC testnet</p>
+          <h1 className={jr.heading} tabIndex={-1} ref={headRef}>Pick the <em>receipts</em></h1>
+          <p className={styles.lede}>
+            Choose up to {LIMIT} receipts for one builder. You’ll review the IDs
+            before opening a link.
           </p>
-        </>
+          <ul className={styles.pickList}>
+            {candidates.map((c) => {
+              const on = picked.includes(c.id);
+              return (
+                <li key={c.id}>
+                  <label className={styles.pickRow}>
+                    <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(c.id)} />
+                    <PickThumb id={c.id} />
+                    <span className={styles.pickText}>
+                      <span className={styles.pickId}>{shortHex(c.id, 10, 8)}</span>
+                      <span className={styles.pickNote}>{c.note}</span>
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          <form className={styles.pasteRow} onSubmit={(e) => { e.preventDefault(); addPasted(); }}>
+            <input
+              value={paste}
+              onChange={(e) => setPaste(e.target.value)}
+              placeholder="Paste a milestone ID 0x…"
+              spellCheck={false}
+              className={styles.pasteInput}
+              aria-label="Paste a milestone ID"
+            />
+            <button type="submit" className={styles.ghostBtn}>Add</button>
+          </form>
+          {pasteError && <p role="alert" className={styles.error}>{pasteError}</p>}
+          <div className={jr.navRow}>
+            <button type="button" className={jr.next} onClick={() => setStep(2)} disabled={!picked.length}>
+              Review selection{picked.length ? ` (${picked.length})` : ''}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className={styles.page} style={{ maxWidth: 'none', padding: 0 }}>
+          <p className={jr.kicker}>Woven portfolio · BSC testnet</p>
+          <h1 className={jr.heading} tabIndex={-1} ref={headRef}>Review the <em>selection</em></h1>
+          <ul className={styles.reviewIds} id="pick-review">
+            {picked.map((id) => (
+              <li key={id}>
+                <span className={styles.fullId}>{id}</span>
+                <button type="button" className={styles.inlineBtn} onClick={() => removePicked(id)}>Remove</button>
+              </li>
+            ))}
+          </ul>
+          {picked.length === 0 && <p className={styles.fine}>No receipts selected.</p>}
+          <p className={styles.fine}>
+            Opening builds a link from the selected public IDs. Anyone with it
+            can see the wallets, splits and evidence hashes — local notes and
+            decrypted amounts are never included.
+          </p>
+          <div className={jr.navRow}>
+            <button type="button" className={jr.back} ref={backBtn} onClick={() => setStep(1)}>Back</button>
+            <button type="button" className={jr.next} ref={reviewBtn} onClick={review} disabled={!picked.length}>
+              Open portfolio
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -282,7 +324,6 @@ export function Portfolio({ ids }: { ids?: Hex[] }) {
         </div>
         <div className={styles.headBtns}>
           <button type="button" className={styles.ghostLink} onClick={() => setEditing(true)}>Edit selection</button>
-          <Link className={styles.ghostLink} href="/portfolio">Make your own</Link>
         </div>
       </div>
 

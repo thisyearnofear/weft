@@ -157,9 +157,6 @@ export function ReceiptActions({ hash, ballots, phase, resultConfirmed }: Public
       <button type="button" className={styles.ctaGhost} onClick={openShare}>
         <Share2 size={15} /> Share receipt
       </button>
-      <Link href="/confidential/payroll#create" className={styles.linkbtn}>
-        Start another
-      </Link>
       {saveNote && <span className={styles.hint} role="status">{saveNote}</span>}
 
       <dialog ref={dlgRef} aria-labelledby="share-title">
@@ -211,9 +208,9 @@ export function SavedReceipts() {
   const list = useSavedReceipts();
   const [removeError, setRemoveError] = useState('');
   return (
-    <section className={styles.saved} id="saved" aria-label="Saved receipts">
+    <section className={styles.saved} aria-label="Saved receipts">
       <div className={styles.traceHead}>
-        <h2>Saved receipts</h2>
+        <h1 tabIndex={-1}>Saved receipts</h1>
         <span className={styles.tag}>Only on this device</span>
         {/* hard link: leaving the COOP/COEP payroll document */}
         {list.length > 0 && <a className={styles.primaryLink} href="/portfolio">Build a portfolio</a>}

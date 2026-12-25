@@ -2,25 +2,32 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { drawWeave } from '@/app/confidential/payroll/weave';
-import { EXAMPLE_SETTLEMENTS, EXAMPLE_HASH } from '@/app/confidential/payroll/ReceiptReplay';
-import { BNB_PAYROLL, payrollAddressUrl, payrollTxUrl } from '@/lib/bnbPayroll';
-import { portfolioPath, REFUND_EXAMPLE } from '@/app/portfolio/selection';
+import { EXAMPLE_SETTLEMENTS } from '@/app/confidential/payroll/ReceiptReplay';
+import { WarpMark } from '@/components/WarpMark';
+import { StitchProgress } from '@/components/StitchProgress';
 import { DecisionLoom } from './DecisionLoom';
-import { PrivacyLens } from './PrivacyLens';
+import { PrivacyLens, type View } from './PrivacyLens';
+import { ConfidenceRule } from './ConfidenceRule';
+import { examples, threshold } from './examples';
 import styles from './proof.module.css';
 
 type Vote = { yes: boolean; score: number };
-const examples = [
-  { key: 'A', hash: EXAMPLE_HASH, yes: [90, 80], no: 25 },
-  { key: 'B', hash: REFUND_EXAMPLE, yes: [5, 5], no: 90 },
-] as const;
 const votesOf = (ex: (typeof examples)[number]): Vote[] => [
   ...ex.yes.map((score) => ({ yes: true, score })),
   { yes: false, score: ex.no },
 ];
 
-const OPTIONS = ['A only', 'B only', 'Both', 'Neither'];
-const ANSWER = 'A only';
+const OPTIONS = ['A only', 'B only', 'Both', 'Neither'] as const;
+type Guess = (typeof OPTIONS)[number];
+const FEEDBACK: Record<Guess, string> = {
+  'A only': 'Exactly. Both got two yes votes, but only A reached 100 points.',
+  'B only': 'B’s 90 was a no. Only the two yes scores count.',
+  Both: 'Both had two approvals. B’s approvals were worth just 10 points.',
+  Neither: 'A’s no didn’t cancel its approvals. The two yes scores added up to 170.',
+};
+
+const SCENE_COUNT = 5;
+const SHARE_URL = 'https://weft.persidian.com/proof';
 
 /** Three hand-drawn reviewer portraits — reused across both jobs. */
 function ReviewerFace({ variant }: { variant: number }) {
@@ -91,76 +98,69 @@ function ReviewerCard({ vote, variant }: { vote: Vote; variant: number }) {
   );
 }
 
-/** Stitch ruler 0–200 with the 100 threshold notch and drawn score segments. */
-function ConfidenceRule({ scores, simulation = false }: { scores: readonly [number, number]; simulation?: boolean }) {
-  const sum = scores[0] + scores[1];
-  return (
-    <div className={styles.rule} aria-label={`Yes confidence ${scores[0]} plus ${scores[1]} totals ${sum} of 200; threshold 100`}>
-      <div className={styles.ruleTrack}>
-        <span className={styles.ruleSeg1} style={{ width: `${scores[0] / 2}%` }} />
-        <span className={styles.ruleSeg2} style={{ left: `${scores[0] / 2}%`, width: `${scores[1] / 2}%` }} />
-        <span className={styles.ruleNotch} />
-        <span className={styles.ruleTick} style={{ left: '50%' }}>100</span>
-      </div>
-      <p className={styles.ruleMath} aria-live={simulation ? 'polite' : undefined}>
-        <b>{scores[0]} + {scores[1]} = {sum}</b>{' '}
-        {simulation && <span>{sum >= 100 ? 'Would pay' : 'Would refund'}</span>}
-      </p>
-    </div>
-  );
+/** A 840×440 woven receipt sample; mounts only when its scene is shown. */
+function ReceiptSwatch({ hash, phase }: { hash: string; phase: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    drawWeave(c, { hash, ballots: 3, phase, resultConfirmed: phase === 'released' || phase === 'refunded' });
+  }, [hash, phase]);
+  return <canvas ref={ref} width={840} height={440} className={styles.swatch} aria-hidden="true" />;
 }
 
 /**
- * The illustrated decision challenge: sealed votes feed a mechanical loom, and
- * only the verdict comes out. Rehearsal inputs are published; both outcomes are
- * recorded BSC testnet receipts.
+ * The decision challenge as a five-scene lesson: predict, reveal, experiment,
+ * privacy, proof. One scene on stage at a time — no drawers, no timers.
  */
 export function DecisionChallenge() {
-  const [guess, setGuess] = useState<string | null>(null);
-  const [scores, setScores] = useState<[number, number]>([5, 5]);
-  const [copied, setCopied] = useState('');
+  const [step, setStep] = useState(1);
+  const [guess, setGuess] = useState<Guess | null>(null);
+  const [added, setAdded] = useState(false);
+  const [view, setView] = useState<View>('Public');
+  const [feedbackMode, setFeedbackMode] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState('');
-  const revealed = guess !== null;
-  const resultRef = useRef<HTMLParagraphElement>(null);
-  const jobsRef = useRef<HTMLDivElement>(null);
-  const optionsRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState('');
+
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const firstOptRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLTextAreaElement>(null);
-  const canvasRefs = useRef<Record<string, HTMLCanvasElement | null>>({});
+  const mounted = useRef(false);
 
-  const correct = guess === ANSWER;
-
+  // Focus the scene title and return to the top on scene change (not on mount).
   useEffect(() => {
-    if (!revealed) return;
-    const instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    resultRef.current?.focus({ preventScroll: true });
-    jobsRef.current?.scrollIntoView({ block: 'start', behavior: instant ? 'instant' : 'auto' });
-  }, [revealed]);
-
-  useEffect(() => {
-    for (const ex of examples) {
-      const c = canvasRefs.current[ex.key];
-      if (!c) continue;
-      const phase = revealed ? EXAMPLE_SETTLEMENTS[ex.hash].phase : 'awaiting-proof';
-      drawWeave(c, { hash: ex.hash, ballots: 3, phase, resultConfirmed: phase === 'released' || phase === 'refunded' });
-    }
-  }, [revealed]);
+    if (!mounted.current) { mounted.current = true; return; }
+    titleRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [step, feedbackMode]);
 
   const restart = () => {
     setGuess(null);
-    setScores([5, 5]);
-    setCopied('');
+    setAdded(false);
+    setView('Public');
+    setFeedbackMode(false);
+    setFeedback('');
     setFeedbackMsg('');
-    requestAnimationFrame(() => optionsRef.current?.querySelector('button')?.focus());
+    setCopied('');
+    setStep(1);
+    requestAnimationFrame(() => firstOptRef.current?.querySelector('button')?.focus());
+  };
+
+  const go = (n: number) => { setCopied(''); setFeedbackMsg(''); setStep(n); };
+
+  const back = () => {
+    if (feedbackMode) { setFeedbackMode(false); return; }
+    if (step > 1) go(step - 1);
   };
 
   const copyLink = async () => {
-    const url = 'https://weft.persidian.com/proof';
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(SHARE_URL);
       setCopied('Link copied.');
     } catch {
-      setCopied(url);
+      setCopied(SHARE_URL);
     }
   };
 
@@ -178,173 +178,172 @@ export function DecisionChallenge() {
     }
   };
 
+  const sceneTitle = (node: React.ReactNode) => (
+    <h1 className={styles.sceneTitle} ref={titleRef} tabIndex={-1}>{node}</h1>
+  );
+
   return (
-    <article className={`${styles.challenge} ${revealed ? styles.revealed : ''}`}>
-      <header className={styles.intro}>
-        <div>
-          <p className={styles.kicker}>60 seconds · Test tokens · No wallet</p>
-          <h1 className={styles.headline}>Two jobs.<br />Two yes votes each.<br /><em>Which pays out?</em></h1>
-          <p className={styles.lede}>A developer built your checkout. Three reviewers scored each job.</p>
-        </div>
-        <DecisionLoom />
+    <article className={styles.lesson}>
+      {/* single thin top row — exit, progress, verify */}
+      <header className={styles.topRow}>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/" className={styles.brand} aria-label="Weft — exit challenge"><WarpMark /><b>Weft</b></a>
+        <StitchProgress step={step} total={SCENE_COUNT} />
+        <nav className={styles.topNav}>
+          {step > 1 && <button type="button" className={styles.backBtn} onClick={back}>Back</button>}
+          <a href="/verify" target="_blank" rel="noreferrer" className={styles.verifyLink}>Verify ↗</a>
+        </nav>
       </header>
 
-      <p className={styles.ruleStrip}>Pay requires <b>2+ yes votes</b> and <b>at least 100 points</b> from those votes.</p>
+      <div className={styles.stage}>
 
-      <div className={styles.jobs} ref={jobsRef}>
-        {examples.map((ex) => {
-          const settled = revealed ? EXAMPLE_SETTLEMENTS[ex.hash] : null;
-          const paid = settled?.phase === 'released';
-          return (
-            <section key={ex.key} className={styles.job}>
-              <header className={styles.jobHead}>
-                <div className={styles.jobHeadText}>
+        {/* ---------- scene 1 · predict ---------- */}
+        {step === 1 && (
+          <section key="s1" aria-label="Predict">
+            {sceneTitle(<>Two jobs. <span className={styles.line}>Two yes votes each.</span> <em>Which pays out?</em></>)}
+            <p className={styles.sceneLede}>A developer finished two checkout jobs. To get paid, each needs at least two yes votes worth <b>{threshold} points</b> or more.</p>
+            <div className={styles.jobs}>
+              {examples.map((ex) => (
+                <section key={ex.key} className={styles.job}>
                   <h2 className={styles.jobTitle}>Job {ex.key}</h2>
-                  {settled && (
-                    <span className={styles.jobStamp}>
-                      {paid ? 'Paid → team' : 'Refunded → client'} · BSC testnet
-                    </span>
-                  )}
-                </div>
-                <canvas width={840} height={440} ref={(el) => { canvasRefs.current[ex.key] = el; }} className={styles.swatch} aria-hidden="true" />
-              </header>
-              <div className={styles.reviewers}>
-                {votesOf(ex).map((v, i) => <ReviewerCard key={i} vote={v} variant={i} />)}
-              </div>
-              {settled && (
-                <div className={styles.jobResult}>
-                  <ConfidenceRule scores={ex.yes} />
-                  <p className={styles.jobLinks}>
-                    <a href={`/confidential/payroll/${ex.hash}`} aria-label={`Job ${ex.key} receipt`}>Receipt ↗</a>
-                    <a href={payrollTxUrl(settled.confirmation)} target="_blank" rel="noreferrer" aria-label={`Job ${ex.key} verdict proof`}>Verdict proof ↗</a>
-                    <a href={payrollTxUrl(settled.settlement)} target="_blank" rel="noreferrer" aria-label={`Job ${ex.key} ${paid ? 'release' : 'refund'} transaction`}>{paid ? 'Release' : 'Refund'} tx ↗</a>
-                  </p>
-                </div>
-              )}
-            </section>
-          );
-        })}
-      </div>
-      <p className={styles.disclosure}>Example scores, not decrypted votes. A “no” adds zero.</p>
-
-      {!revealed && (
-        <div className={styles.options} role="group" aria-label="Your prediction" ref={optionsRef}>
-          {OPTIONS.map((o) => (
-            <button key={o} type="button" className={styles.optBtn} onClick={() => setGuess(o)}>{o}</button>
-          ))}
-        </div>
-      )}
-
-      {revealed && (
-        <>
-          <p className={styles.result} ref={resultRef} tabIndex={-1} role="status">
-            <b>{correct ? 'You got it. ' : `You picked ${guess}. `}Only A paid.</b>{' '}
-            A simple majority would pay both. B was refunded after the vote, not a timeout.
-          </p>
-
-          <div className={styles.afterGrid}>
-            <section className={styles.sandbox} aria-label="Local simulation">
-              <p className={styles.stepCap}>Simulation · Job B</p>
-              <h2 className={styles.simTitle}>Can one point change the result?</h2>
-              <p className={styles.hint}>Try 99 points, then add one. The recorded refund never changes.</p>
-              <div className={styles.presetRow}>
-                <button type="button" className={styles.optBtn} aria-pressed={scores[0] === 94 && scores[1] === 5} onClick={() => setScores([94, 5])}>Try 99 points</button>
-                <button type="button" className={styles.optBtn} aria-pressed={scores[0] === 95 && scores[1] === 5} onClick={() => setScores([95, 5])}>
-                  {scores[0] === 94 && scores[1] === 5 ? 'Add 1 point' : 'Try 100 points'}
-                </button>
-              </div>
-              {([0, 1] as const).map((i) => (
-                <label key={i} className={styles.slider}>
-                  <span>Yes vote {i + 1}: <b>{scores[i]}</b></span>
-                  <input
-                    type="range" min={1} max={100} value={scores[i]}
-                    onChange={(e) => {
-                      const next: [number, number] = [...scores];
-                      next[i] = Number(e.target.value);
-                      setScores(next);
-                    }}
-                  />
-                </label>
+                  <div className={styles.reviewers}>
+                    {votesOf(ex).map((v, i) => <ReviewerCard key={i} vote={v} variant={i} />)}
+                  </div>
+                </section>
               ))}
-              <ConfidenceRule scores={scores} simulation />
-              <button type="button" className={styles.ghostBtn} onClick={() => setScores([5, 5])}>Reset to 5 + 5</button>
-            </section>
-            <PrivacyLens />
-          </div>
-        </>
-      )}
-
-      <footer className={styles.footLinks}>
-        <button type="button" className={styles.ghostBtn} onClick={() => void copyLink()}>Copy challenge link</button>
-        {copied && (
-          <span role="status" className={styles.urlLine}>
-            {copied.startsWith('https:') || copied.startsWith('http:')
-              ? <>Copy this link manually: <span className={styles.sel}>{copied}</span></>
-              : copied}
-          </span>
+            </div>
+            <p className={styles.disclosure}>Test tokens · No wallet · Scripted scores, not decrypted votes</p>
+            <div className={styles.options} role="group" aria-label="Your prediction" ref={firstOptRef}>
+              {OPTIONS.map((o) => (
+                <button key={o} type="button" className={styles.optBtn} onClick={() => { setGuess(o); setAdded(false); setView('Public'); go(2); }}>{o}</button>
+              ))}
+            </div>
+          </section>
         )}
-        {revealed && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/confidential/payroll#create">Create a work order</a>
-            <a href={portfolioPath([EXAMPLE_HASH, REFUND_EXAMPLE])}>See both receipts</a>
-            <button type="button" className={styles.ghostBtn} onClick={restart}>Restart</button>
-          </>
-        )}
-      </footer>
 
-      {revealed && (
-        <details className={styles.feedback}>
-          <summary>What would you need before using this as a contractor or client?</summary>
-          <textarea
-            id="proof-feedback" ref={feedbackRef} className={styles.feedArea}
-            maxLength={500} value={feedback} spellCheck={false} autoComplete="off"
-            aria-label="Your feedback"
-            onChange={(e) => { setFeedback(e.target.value); setFeedbackMsg(''); }}
-          />
-          <div className={styles.feedRow}>
-            <button type="button" className={styles.ghostBtn} disabled={!feedback.trim()} onClick={() => void copyFeedback()}>
-              Copy feedback
-            </button>
+        {/* ---------- scene 2 · reveal ---------- */}
+        {step === 2 && guess && (
+          <section key="s2" aria-label="The recorded result">
+            {sceneTitle('Only A paid.')}
+            <p className={styles.sceneLede}>{FEEDBACK[guess]}</p>
+            <div className={styles.jobs} aria-label="Recorded outcomes">
+              {examples.map((ex) => {
+                const paid = EXAMPLE_SETTLEMENTS[ex.hash].phase === 'released';
+                return (
+                  <section key={ex.key} className={styles.job}>
+                    <h2 className={styles.jobTitle}>Job {ex.key}</h2>
+                    <span className={styles.jobStamp} data-paid={paid}>{paid ? 'Paid → team' : 'Refunded → client'}</span>
+                    <ConfidenceRule scores={ex.yes} />
+                  </section>
+                );
+              })}
+            </div>
+            <p className={styles.caption}>Recorded on BSC testnet · Scores are published test inputs.</p>
+            <button type="button" className={styles.ctaBtn} onClick={() => go(3)}>What if B scored 99? →</button>
+          </section>
+        )}
+
+        {/* ---------- scene 3 · experiment ---------- */}
+        {step === 3 && (
+          <section key="s3" aria-label="Try one more point">
+            {sceneTitle('Can one point change the result?')}
+            <p className={styles.caption}>Simulation · Job B · Not a transaction</p>
+            {(() => { const points = added ? threshold : threshold - 1; return (
+            <div className={styles.instrument} data-paid={added}>
+              <div className={styles.readout} role="status" aria-atomic="true">
+                <span><b key={points}>{points}</b> / {threshold} needed</span>
+                <strong key={String(added)}>{added ? 'Would pay' : 'Would refund'}</strong>
+              </div>
+              <div className={styles.tape} aria-hidden="true">
+                {Array.from({ length: 10 }, (_, i) => <span key={i} className={styles.ten} />)}
+              </div>
+              <p className={styles.tallyLine}>Two yes votes: <b>{points - 5}</b> + 5</p>
+            </div>
+            ); })()}
+            <p className={styles.hint}>Job B was refunded with 10 points. This only changes the example.</p>
+            <div className={styles.actionRow}>
+              <button
+                type="button" className={`${styles.ctaBtn} ${styles.pointBtn}`} ref={addRef}
+                onClick={() => (added ? go(4) : setAdded(true))}
+              >
+                {added ? 'Who can see the votes? →' : '+1 point'}
+              </button>
+              {added && (
+                <button type="button" className={styles.linkBtn}
+                  onClick={() => { setAdded(false); requestAnimationFrame(() => addRef.current?.focus()); }}
+                >Undo</button>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* ---------- scene 4 · privacy ---------- */}
+        {step === 4 && (
+          <section key="s4" aria-label="Who can see what">
+            {sceneTitle('Who can see my vote?')}
+            <p className={styles.sceneLede}>The verdict is public. Individual votes stay sealed.</p>
+            <div className={styles.privacyGrid}>
+              <DecisionLoom />
+              <PrivacyLens view={view} onChange={setView} />
+            </div>
+            <button type="button" className={styles.ctaBtn} onClick={() => go(5)}>See the real receipts →</button>
+          </section>
+        )}
+
+        {/* ---------- scene 5 · proof ---------- */}
+        {step === 5 && !feedbackMode && (
+          <section key="s5" aria-label="The recorded receipts">
+            {sceneTitle('Two recorded decisions.')}
+            <p className={styles.caption}>BSC testnet · Test tokens</p>
+            <div className={styles.receiptPair}>
+              {examples.map((ex) => {
+                const settled = EXAMPLE_SETTLEMENTS[ex.hash];
+                const paid = settled.phase === 'released';
+                return (
+                  <a key={ex.key} className={styles.receiptCard} href={`/confidential/payroll/${ex.hash}`} target="_blank" rel="noreferrer">
+                    <ReceiptSwatch hash={ex.hash} phase={settled.phase} />
+                    <span className={styles.receiptCardLabel}>Job {ex.key} · {paid ? 'Paid → team' : 'Refunded → client'} ↗</span>
+                  </a>
+                );
+              })}
+            </div>
+            <a href="/verify#receipts" target="_blank" rel="noreferrer" className={styles.ctaLink}>Inspect the proof →</a>
+            <p className={styles.subLinks}>
+              <a href="/confidential/payroll#create" target="_blank" rel="noreferrer">Create work order</a>
+              <button type="button" className={styles.linkBtn} onClick={restart}>Restart</button>
+              <button type="button" className={styles.linkBtn} onClick={() => void copyLink()}>Copy link</button>
+              <button type="button" className={styles.linkBtn} onClick={() => setFeedbackMode(true)}>Give feedback</button>
+            </p>
+            {copied && (
+              <span role="status" className={styles.urlLine}>
+                {copied.startsWith('http') ? <>Copy this link manually: <span className={styles.sel}>{copied}</span></> : copied}
+              </span>
+            )}
+          </section>
+        )}
+
+        {/* ---------- scene 5 · feedback replacement view ---------- */}
+        {step === 5 && feedbackMode && (
+          <section key="s5f" aria-label="Give feedback">
+            {sceneTitle('Would you trust this for your next job?')}
+            <p className={styles.sceneLede}>What would you need before using this as a contractor or client?</p>
+            <label className={styles.feedLabel} htmlFor="proof-feedback">Your note — stays on this device</label>
+            <textarea
+              id="proof-feedback" ref={feedbackRef} className={styles.feedArea}
+              maxLength={500} value={feedback} spellCheck={false} autoComplete="off"
+              onChange={(e) => { setFeedback(e.target.value); setFeedbackMsg(''); }}
+            />
+            <div className={styles.actionRow}>
+              <button type="button" className={styles.ctaBtn} disabled={!feedback.trim()} onClick={() => void copyFeedback()}>Copy feedback</button>
+            </div>
             {feedbackMsg && <span role="status" className={styles.feedMsg}>{feedbackMsg}</span>}
-          </div>
-          <p className={styles.hint}>
-            Nothing is sent here. Copy your note and paste it where you found
-            Weft. Leave out client names and payment details.
-          </p>
-        </details>
-      )}
-
-      <details className={styles.index}>
-        <summary>Proof, plainly — how the verdict is computed</summary>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead><tr><th>Public onchain</th><th>Not disclosed by the contract</th></tr></thead>
-            <tbody>
-              <tr><td>Wallets, split percentages, timing</td><td>Individual votes, confidence scores and weighted tally</td></tr>
-              <tr><td>Evidence and ciphertext commitments</td><td>Escrow amount (sponsor and approved viewers)</td></tr>
-              <tr><td>Final verdict and settlement</td><td>Each holder’s token balance (they decrypt their own)</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead><tr><th colSpan={2}>Readiness notes</th></tr></thead>
-            <tbody>
-              <tr><td>FHE</td><td>The contract uses Zama FHE to tally encrypted votes. It checks the KMS proof for the public yes/no verdict before settlement.</td></tr>
-              <tr><td>Caveats</td><td>Mock stablecoin on testnet; the owner can adjust thresholds; the gateway has shown delays; a finalized proof that stays pending does not time out; these were scripted reviews, not autonomous agents.</td></tr>
-              <tr><td>Privacy limits</td><td>Vote timing and ciphertext handles are public. Wrapping exactly the payment amount in public just before funding can give it away. Reviewers can still coordinate offchain.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p className={styles.indexLinks}>
-          <a href={payrollAddressUrl(BNB_PAYROLL.payroll)} target="_blank" rel="noreferrer">Deployed contract ↗</a>
-          <a href="https://github.com/thisyearnofear/weft/blob/main/contracts-bnb/src/WeftSealedPayroll.sol" target="_blank" rel="noreferrer">Contract source ↗</a>
-          <a href="https://github.com/thisyearnofear/weft/blob/main/docs/submissions/bnb-sealed-payroll.md" target="_blank" rel="noreferrer">Judge docs ↗</a>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/confidential/payroll#github">Check GitHub evidence</a>
-        </p>
-      </details>
+            <p className={styles.hint}>
+              Nothing is sent here. Copy your note and paste it where you found
+              Weft. Leave out client names and payment details.
+            </p>
+          </section>
+        )}
+      </div>
     </article>
   );
 }

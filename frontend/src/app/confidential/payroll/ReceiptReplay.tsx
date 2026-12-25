@@ -70,8 +70,8 @@ export function ReceiptReplay() {
     <>
       <section className={styles.hero}>
         <div>
-          <div className={styles.kicker}>Sealed payroll &middot; BSC testnet</div>
-          <h1 className={styles.promise}>Prove the work.<br /><i>Protect the pay.</i></h1>
+          <div className={styles.kicker}>Recorded example &middot; BSC testnet</div>
+          <h1 className={styles.promise} tabIndex={-1}>How a payout works</h1>
           <p className={styles.lede}>
             Independent reviewers vote in private. One public decision determines
             whether the escrow pays the team or returns to the sponsor.
@@ -80,8 +80,6 @@ export function ReceiptReplay() {
             <Link className={styles.cta} href={`/confidential/payroll/${EXAMPLE_HASH}`}>
               Open receipt <ArrowUpRight size={16} />
             </Link>
-            <a className={styles.linkbtn} href="#create">Create work order</a>
-            <a className={styles.linkbtn} href="/proof">Try the decision challenge</a>
           </div>
         </div>
         <Weave

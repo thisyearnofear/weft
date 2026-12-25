@@ -9,6 +9,7 @@
   --ink: #181c23;
   --blue: #193ca6;
   --red: #b23818;
+  --muted: rgba(24,28,35,.7);
   --serif: "Iowan Old Style", "Palatino Linotype", Baskerville, Georgia, serif;
   --sans: "Avenir Next", "Gill Sans", "Trebuchet MS", Verdana, sans-serif;
   --mono: "SF Mono", Menlo, Consolas, monospace;
@@ -355,6 +356,7 @@
 .viewerInput { display: flex; gap: 8px; }
 .viewerInput input { flex: 1; min-width: 0; }
 .quickGrants { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.quickGrants button { max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }
 .buttonRow, .buttonColumn { margin-top: 8px; }
 .buttonColumn button { display: flex; width: 100%; justify-content: center; margin: 6px 0; }
 .buttonColumn .releaseButton { background: var(--blue); }
@@ -483,8 +485,7 @@
 .proofLinks a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* — public GitHub evidence collector — */
-.ghEvidence { border: 1px solid rgba(24,28,35,.35); margin-top: 14px; }
-.ghEvidence summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; min-height: 44px; }
+.ghEvidence { border: 1px solid rgba(24,28,35,.35); margin-top: 14px; padding-top: 12px; }
 .ghBody { padding: 4px 14px 14px; border-top: 1px solid rgba(24,28,35,.25); }
 .ghFine { font-size: 12.5px; line-height: 1.5; color: rgba(24,28,35,.7); margin: 8px 0; overflow-wrap: anywhere; }
 .ghRow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
@@ -516,3 +517,27 @@
 .ghBind { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 13.5px; line-height: 1.5; }
 .ghBind input { width: 17px; height: 17px; accent-color: var(--blue); flex-shrink: 0; margin-top: 2px; }
 .ghBind small { display: block; font-size: 11px; overflow-wrap: anywhere; color: rgba(24,28,35,.6); }
+
+/* receipt views + sponsor task selector */
+.backBtn { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 6px 0; font-family: var(--sans); font-size: 13px; color: var(--muted); cursor: pointer; min-height: 44px; }
+.backBtn:hover { color: var(--ink); }
+.viewHead { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); font-weight: 600; font-style: italic; color: var(--blue); margin: 4px 0 18px; }
+.viewHead:focus { outline: none; }
+.viewLinks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 6px; }
+.textAction { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; border-bottom: 1px dashed var(--muted); padding: 0 0 2px; font-family: var(--sans); font-size: 14px; color: var(--ink); cursor: pointer; min-height: 44px; }
+.textAction:hover { border-bottom-style: solid; color: var(--blue); }
+.taskPick { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 20px 0 4px; }
+.taskPick button {
+  display: inline-flex; align-items: baseline; gap: 8px; background: none;
+  border: 0; border-bottom: 1.5px solid transparent; padding: 10px 0;
+  min-height: 44px; font-family: var(--sans); font-size: 14px; color: var(--ink); cursor: pointer;
+}
+.taskPick button[aria-pressed="true"] { border-bottom-color: var(--ink); }
+.taskPick button span { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+
+.txTrail { margin-top: 14px; border-top: 1px dashed rgba(24,28,35,.25); }
+.txTrail > div { display: flex; align-items: baseline; gap: 8px 14px; flex-wrap: wrap; padding: 6px 0; }
+.txTrail:empty { display: none; }
+.txTrailLabel { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.txTrail .txLink, .txTrail .hint { margin-top: 0; }
+.txTrail .error { margin: 0; }

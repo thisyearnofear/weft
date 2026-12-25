@@ -1,25 +1,17 @@
 'use client';
 
-import { useState } from 'react';
 import styles from './proof.module.css';
-
-const CAPTIONS = [
-  'Three reviewers seal their votes and scores.',
-  'Only yes votes add points to the private tally.',
-  'The verdict is public. Each vote stays private.',
-] as const;
-
-const STEPS = ['Sealed votes', 'Private tally', 'Public verdict'] as const;
 
 /**
  * The decision loom — an original cutaway of a mechanical loom. Three sealed
  * envelopes feed threads into the machine; a shuttle weaves the tally and the
  * flywheel turns it; a stamped slip comes out showing only the verdict.
+ * Runs one short automatic choreography under prefers-reduced-motion:
+ * no-preference; otherwise it rests at the finished frame.
  */
 export function DecisionLoom() {
-  const [step, setStep] = useState(0);
   return (
-    <figure className={styles.loom} data-step={step}>
+    <figure className={styles.loom}>
       <svg viewBox="0 0 560 218" className={styles.loomSvg} role="img" aria-label="A mechanical loom weaving three sealed envelopes into a stamped receipt" preserveAspectRatio="xMidYMid meet">
         <defs>
           <pattern id="dl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -178,16 +170,7 @@ export function DecisionLoom() {
         </g>
       </svg>
 
-      <figcaption>
-        <div className={styles.loomBtns} role="group" aria-label="How the loom works">
-          {STEPS.map((label, i) => (
-            <button key={label} type="button" className={styles.loomBtn} aria-pressed={step === i} onClick={() => setStep(i)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className={styles.loomCaption} aria-live="polite">{CAPTIONS[step]}</p>
-      </figcaption>
+
     </figure>
   );
 }

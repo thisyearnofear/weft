@@ -7,11 +7,13 @@ import {
   BadgeCheck,
   Bot,
   CheckCircle2,
+  ChevronLeft,
   Clock3,
   Coins,
   Eye,
   EyeOff,
   FileSearch,
+  GitPullRequest,
   KeyRound,
   LockKeyhole,
   RefreshCw,
@@ -164,7 +166,6 @@ const PHASE_STORY: Record<string, { noun: string; verb: string; lede: string }> 
 function ReceiptHero({
   milestoneHash,
   milestone,
-  splits,
   phase,
   now,
   maxVerifiers,
@@ -174,7 +175,6 @@ function ReceiptHero({
 }: {
   milestoneHash: Hex;
   milestone: PayrollFullMilestone;
-  splits: PayrollSplitInput[];
   phase: string;
   now: number;
   maxVerifiers?: number;
@@ -197,7 +197,7 @@ function ReceiptHero({
             &ensp;·&ensp;<span className={styles.phase}>{payrollPhaseLabel(phase)}</span>
           </div>
           <div className={styles.work}>{metadata?.title ?? 'Confidential payroll milestone'}</div>
-          <h1 className={`${styles.status} ${story.noun.length >= 10 ? styles.long : ''}`}>
+          <h1 className={`${styles.status} ${story.noun.length >= 10 ? styles.long : ''}`} tabIndex={-1}>
             <span>{story.noun}</span><br /><i>{story.verb}</i>
           </h1>
           <p className={styles.lede}>{phase === 'refunded' && milestone.resultConfirmed ? 'The contract accepted a negative verdict and returned the encrypted escrow to the sponsor.' : story.lede}</p>
@@ -219,21 +219,6 @@ function ReceiptHero({
           animate
         />
       </section>
-      {metadata && (
-        <p className={styles.hint}>
-          Local title{metadata.note ? ` and note “${metadata.note}”` : ''} — saved on this device only, never published.
-        </p>
-      )}
-      {metadata?.githubIssue && (
-        <p className={styles.hint}>
-          Linked issue recorded locally: <span className="mono">{metadata.githubIssue}</span>
-        </p>
-      )}
-      {metadata?.githubEvidenceRoot && (
-        <p className={styles.hint}>
-          Local snapshot commitment included in metadata: <span className="mono">{metadata.githubEvidenceRoot}</span> — provide the manifest separately.
-        </p>
-      )}
       <div className={styles.statList}>
         <div className={styles.stat}>
           <span>{inFlight ? 'Voting opens' : 'Evidence deadline'}</span>
@@ -243,7 +228,9 @@ function ReceiptHero({
         <div className={styles.stat}>
           <span>Ballot submissions</span>
           <strong>{milestone.verifierCount}{maxVerifiers ? ` / ${maxVerifiers}` : ''}</strong>
-          <small>{quorum ?? '—'}-of-{maxVerifiers ?? '—'} quorum · weighted threshold {weightedThreshold ?? '—'}</small>
+          <small>{quorum != null && maxVerifiers != null && weightedThreshold != null
+            ? `${quorum}-of-${maxVerifiers} quorum · weighted threshold ${weightedThreshold} (current policy)`
+            : 'Policy data unavailable'}</small>
         </div>
         <div className={styles.stat}>
           <span>Escrow amount</span>
@@ -261,9 +248,6 @@ function ReceiptHero({
           <small>chain {BNB_TESTNET_CHAIN_ID} · milestone {shortHex(milestoneHash, 8, 6)}</small>
         </div>
       </div>
-      <div className={styles.details} style={{ borderTop: 'none' }}>
-        <DetailsSection splits={splits} milestone={milestone} milestoneHash={milestoneHash} />
-      </div>
     </>
   );
 }
@@ -280,37 +264,54 @@ function weaveCaption(phase: string, ballots: number, resultConfirmed = false) {
   return 'No ballots yet · escrow staged';
 }
 
-function DetailsSection({ splits, milestone, milestoneHash }: {
+function TermsView({ splits, milestone, milestoneHash, maxVerifiers, quorum, weightedThreshold, metadata }: {
   splits: PayrollSplitInput[];
   milestone: PayrollFullMilestone;
   milestoneHash: Hex;
+  maxVerifiers?: number;
+  quorum?: number;
+  weightedThreshold?: number;
+  metadata: StoredPayrollMetadata | null;
 }) {
   return (
-    <>
-      <details className={styles.details}>
-        <summary>Public terms &amp; split table</summary>
-        <div className={styles.detailsBody}>
-          <div className={styles.twoCol}>
-            <dl className={styles.termList}>
-              <div><dt>Sponsor</dt><dd><a href={payrollAddressUrl(milestone.sponsor)} target="_blank" rel="noreferrer">{shortHex(milestone.sponsor, 10, 8)}</a></dd></div>
-              <div><dt>Builder</dt><dd><a href={payrollAddressUrl(milestone.builder)} target="_blank" rel="noreferrer">{shortHex(milestone.builder, 10, 8)}</a></dd></div>
-              <div><dt>Created</dt><dd>{new Date(Number(milestone.createdAt) * 1000).toLocaleString()}</dd></div>
-              <div><dt>Metadata root</dt><dd>{shortHex(milestone.metadataHash, 10, 8)}</dd></div>
-              <div><dt>Evidence root</dt><dd>{isZeroHandle(milestone.finalEvidenceRoot) ? 'not finalized' : shortHex(milestone.finalEvidenceRoot, 10, 8)}</dd></div>
-              <div><dt>Milestone</dt><dd><a href={`${BSC_TESTNET_SCAN}/readContract?a=${BNB_PAYROLL.payroll}`} target="_blank" rel="noreferrer">{shortHex(milestoneHash, 12, 10)}</a></dd></div>
-            </dl>
-            <div className={styles.splitList}>
-              {splits.map((split) => (
-                <div key={split.wallet} className={styles.splitItem}>
-                  <a href={payrollAddressUrl(split.wallet)} target="_blank" rel="noreferrer">{shortHex(split.wallet, 10, 8)}</a>
-                  <strong>{(split.shareBps / 100).toFixed(2)}%</strong>
-                </div>
-              ))}
+    <section aria-label="Public terms and splits">
+      <div className={styles.twoCol}>
+        <dl className={styles.termList}>
+          <div><dt>Sponsor</dt><dd><a className="mono" href={payrollAddressUrl(milestone.sponsor)} target="_blank" rel="noreferrer">{milestone.sponsor}</a></dd></div>
+          <div><dt>Builder</dt><dd><a className="mono" href={payrollAddressUrl(milestone.builder)} target="_blank" rel="noreferrer">{milestone.builder}</a></dd></div>
+          <div><dt>Created</dt><dd>{new Date(Number(milestone.createdAt) * 1000).toLocaleString()}</dd></div>
+          <div><dt>Evidence deadline</dt><dd>{new Date(Number(milestone.deadline) * 1000).toLocaleString()}</dd></div>
+          <div><dt>Quorum</dt><dd>{quorum != null && maxVerifiers != null && weightedThreshold != null
+            ? <>{quorum} of {maxVerifiers} yes votes · ≥{weightedThreshold} points <em>(current policy)</em></>
+            : 'Policy data unavailable'}</dd></div>
+          <div><dt>Metadata root</dt><dd>{shortHex(milestone.metadataHash, 10, 8)}</dd></div>
+          <div><dt>Evidence root</dt><dd>{isZeroHandle(milestone.finalEvidenceRoot) ? 'not finalized' : shortHex(milestone.finalEvidenceRoot, 10, 8)}</dd></div>
+          <div><dt>Milestone</dt><dd><a className="mono" href={`${BSC_TESTNET_SCAN}/readContract?a=${BNB_PAYROLL.payroll}`} target="_blank" rel="noreferrer">{milestoneHash}</a></dd></div>
+        </dl>
+        <div className={styles.splitList}>
+          {splits.map((split, i) => (
+            <div key={`${i}-${split.wallet}`} className={styles.splitItem}>
+              <a className="mono" href={payrollAddressUrl(split.wallet)} target="_blank" rel="noreferrer">{split.wallet}</a>
+              <strong>{split.shareBps} bps · {(split.shareBps / 100).toFixed(2)}%</strong>
             </div>
-          </div>
+          ))}
         </div>
-      </details>
-    </>
+      </div>
+      {metadata && (
+        <div>
+          <h3 className={styles.muted}>Local notes — this device only, never published</h3>
+          <p className={styles.hint}>
+            Title “{metadata.title}”{metadata.note ? ` · Note “${metadata.note}”` : ''}.
+          </p>
+          {metadata.githubIssue && (
+            <p className={styles.hint}>Linked issue recorded locally: <span className="mono">{metadata.githubIssue}</span></p>
+          )}
+          {metadata.githubEvidenceRoot && (
+            <p className={styles.hint}>Local snapshot commitment included in metadata: <span className="mono">{metadata.githubEvidenceRoot}</span> — provide the manifest separately.</p>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -402,6 +403,7 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
   const [fundAmount, setFundAmount] = useState('25');
   const [viewer, setViewer] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [task, setTask] = useState<'prepare' | 'approve' | 'fund' | 'access'>('prepare');
 
   const underlyingBalance = useReadContract({
     chainId: BNB_TESTNET_CHAIN_ID,
@@ -526,6 +528,7 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
   };
 
   const fundingClosed = now >= Number(milestone.deadline) || milestone.finalized || milestone.released || milestone.refunded;
+  const currentTask = fundingClosed ? 'access' : task;
 
   return (
     <section className={styles.actionPanel} id="sponsor-controls">
@@ -534,7 +537,16 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
       <DecryptableTokenBalance key={address} account={address} />
 
       {!fundingClosed && (
-      <>
+        <div className={styles.taskPick} role="group" aria-label="Sponsor tasks">
+          {(['prepare', 'approve', 'fund', 'access'] as const).map((t, i) => (
+            <button key={t} type="button" aria-pressed={currentTask === t} onClick={() => setTask(t)}>
+              <span>0{i + 1}</span> {t === 'prepare' ? 'Prepare' : t === 'approve' ? 'Approve' : t === 'fund' ? 'Fund' : 'Access'}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {currentTask === 'prepare' && !fundingClosed && (
       <div className={styles.stepCard}>
         <div className={styles.stepHeader}><span>1</span><h3>Prepare demo liquidity</h3></div>
         <div className={styles.twoCol}>
@@ -548,52 +560,105 @@ function SponsorPanel({ milestoneHash, milestone, now }: { milestoneHash: Hex; m
           <button type="button" onClick={mint} disabled={mintTx.isBusy}>{txButtonLabel(mintTx.status, 'Mint test USDC')}</button>
           <button type="button" onClick={shieldFunds} disabled={shield.isPending}>{shield.isPending ? 'Approving + shielding…' : 'Shield into cUSDC'}</button>
         </div>
-        <TxFeedback status={mintTx.status} error={mintTx.error} hash={mintTx.hash} />
-        {shield.data?.txHash && <a className={styles.txLink} href={payrollTxUrl(shield.data.txHash)} target="_blank" rel="noreferrer">Shield transaction <ArrowRight size={13} /></a>}
         <p className={styles.hint}>Privacy caveat: a just-in-time public wrap can reveal the amount. Prefer a pre-shielded treasury balance outside the demo path.</p>
       </div>
+      )}
 
+      {currentTask === 'approve' && !fundingClosed && (
       <div className={styles.stepCard}>
         <div className={styles.stepHeader}><span>2</span><h3>Short-lived operator approval</h3>{operatorStatus.data ? <BadgeCheck size={17} className={styles.ok} /> : null}</div>
         <p>
           ERC-7984 operators can move your confidential tokens. This demo grants the payroll contract a deliberately short
           <strong> 15-minute</strong> approval — enough for funding, not a standing allowance.
         </p>
+        <p className={styles.hint}>Payroll contract <span className="mono">{BNB_PAYROLL.payroll}</span></p>
         <button type="button" onClick={approveOperator} disabled={setOperator.isPending}>
           <KeyRound size={15} /> {setOperator.isPending ? 'Approving…' : operatorStatus.data ? 'Refresh 15-minute operator approval' : 'Approve payroll for 15 minutes'}
         </button>
-        {setOperator.data?.txHash && <a className={styles.txLink} href={payrollTxUrl(setOperator.data.txHash)} target="_blank" rel="noreferrer">Operator approval <ArrowRight size={13} /></a>}
       </div>
+      )}
 
+      {currentTask === 'fund' && !fundingClosed && (
       <div className={styles.stepCard}>
         <div className={styles.stepHeader}><span>3</span><h3>Encrypt + fund escrow</h3></div>
+        <p>Sends the chosen cUSDC amount to the payroll contract {shortHex(BNB_PAYROLL.payroll, 10, 8)} as ciphertext for this work order only.</p>
         <label>Funding amount (cUSDC)<input inputMode="decimal" value={fundAmount} onChange={(event) => setFundAmount(event.target.value)} /></label>
         <button type="button" onClick={fund} disabled={fundTx.isBusy || encrypt.isPending}>
           <LockKeyhole size={15} /> {encrypt.isPending ? 'Generating encrypted input…' : txButtonLabel(fundTx.status, 'Encrypt amount + fund milestone')}
         </button>
-        <TxFeedback status={fundTx.status} error={fundTx.error} hash={fundTx.hash} />
       </div>
-      </>
       )}
 
+      {currentTask === 'access' && (
       <div className={styles.stepCard}>
         <div className={styles.stepHeader}><span>{fundingClosed ? '1' : '4'}</span><h3>Selective escrow disclosure</h3></div>
-        <p>Grant ACL rights only to participants who need to verify funding adequacy. The public still sees a ciphertext handle.</p>
+        <p>
+          Granting gives a wallet ACL rights to read the escrow amount. Grant
+          only to participants who need to verify funding adequacy — the public
+          still sees a ciphertext handle.
+        </p>
         <div className={styles.viewerInput}>
           <input className="mono" value={viewer} onChange={(event) => setViewer(event.target.value)} placeholder="Viewer 0x…" spellCheck={false} />
           <button type="button" onClick={() => void grantViewer()} disabled={grantTx.isBusy}>Grant</button>
         </div>
         <div className={styles.quickGrants}>
-          <button type="button" onClick={() => void grantViewer(milestone.builder)} disabled={grantTx.isBusy}>Grant builder</button>
+          <button type="button" onClick={() => void grantViewer(milestone.builder)} disabled={grantTx.isBusy}>
+            Grant builder access <span className="mono" title={milestone.builder}>{shortHex(milestone.builder, 10, 8)}</span>
+          </button>
           {BNB_PAYROLL.verifiers.map((verifier, index) => (
-            <button key={verifier} type="button" onClick={() => void grantViewer(verifier)} disabled={grantTx.isBusy}>Verifier {index + 1}</button>
+            <button key={verifier} type="button" onClick={() => void grantViewer(verifier)} disabled={grantTx.isBusy}>
+              Grant verifier {index + 1} access <span className="mono" title={verifier}>{shortHex(verifier, 10, 8)}</span>
+            </button>
           ))}
         </div>
-        <TxFeedback status={grantTx.status} error={grantTx.error} hash={grantTx.hash} />
+      </div>
+      )}
+
+      {/* transaction feedback stays mounted outside the task cards so switching
+          tasks never hides an in-flight write */}
+      <div className={styles.txTrail}>
+        {(mintTx.isBusy || mintTx.error || mintTx.hash) && (
+          <div role={mintTx.isBusy ? 'status' : undefined}>
+            <span className={styles.txTrailLabel}>Mint test USDC</span>
+            {mintTx.isBusy && <span className={styles.hint}>Submitting…</span>}
+            <TxFeedback status={mintTx.status} error={mintTx.error} hash={mintTx.hash} />
+          </div>
+        )}
+        {(shield.isPending || shield.error || shield.data?.txHash) && (
+          <div role={shield.isPending ? 'status' : undefined}>
+            <span className={styles.txTrailLabel}>Shield into cUSDC</span>
+            {shield.isPending && <span className={styles.hint}>Approving + shielding…</span>}
+            {shield.data?.txHash && <a className={styles.txLink} href={payrollTxUrl(shield.data.txHash)} target="_blank" rel="noreferrer">Shield transaction <ArrowRight size={13} /></a>}
+            {shield.error && <div className={styles.error}>{shield.error.message}</div>}
+          </div>
+        )}
+        {(setOperator.isPending || setOperator.error || setOperator.data?.txHash) && (
+          <div role={setOperator.isPending ? 'status' : undefined}>
+            <span className={styles.txTrailLabel}>Operator approval</span>
+            {setOperator.isPending && <span className={styles.hint}>Approving…</span>}
+            {setOperator.data?.txHash && <a className={styles.txLink} href={payrollTxUrl(setOperator.data.txHash)} target="_blank" rel="noreferrer">Operator approval <ArrowRight size={13} /></a>}
+            {setOperator.error && <div className={styles.error}>{setOperator.error.message}</div>}
+          </div>
+        )}
+        {(encrypt.isPending || fundTx.isBusy || fundTx.error || fundTx.hash) && (
+          <div role={fundTx.isBusy || encrypt.isPending ? 'status' : undefined}>
+            <span className={styles.txTrailLabel}>Fund escrow</span>
+            {encrypt.isPending && <span className={styles.hint}>Encrypting…</span>}
+            {fundTx.isBusy && !encrypt.isPending && <span className={styles.hint}>Submitting…</span>}
+            <TxFeedback status={fundTx.status} error={fundTx.error} hash={fundTx.hash} />
+          </div>
+        )}
+        {(grantTx.isBusy || grantTx.error || grantTx.hash) && (
+          <div role={grantTx.isBusy ? 'status' : undefined}>
+            <span className={styles.txTrailLabel}>Access grant</span>
+            {grantTx.isBusy && <span className={styles.hint}>Submitting…</span>}
+            <TxFeedback status={grantTx.status} error={grantTx.error} hash={grantTx.hash} />
+          </div>
+        )}
       </div>
 
-      {(actionError || encrypt.error || shield.error || setOperator.error) && (
-        <div className={styles.error}>{actionError || encrypt.error?.message || shield.error?.message || setOperator.error?.message}</div>
+      {(actionError || encrypt.error) && (
+        <div className={styles.error}>{actionError || encrypt.error?.message}</div>
       )}
     </section>
   );
@@ -615,13 +680,22 @@ function VerifierPanel({ milestoneHash, milestone, isVerifier, hasVoted, evidenc
   const [confidence, setConfidence] = useState('85');
   const [evidence, setEvidence] = useState('');
   const [ghSnap, setGhSnap] = useState<PullEvidence | null>(null);
+  const [ghOpen, setGhOpen] = useState(false);
   const appliedDigest = useRef('');
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // a direct #github link opens the evidence scene for the verifier
+  useEffect(() => {
+    const read = () => { if (window.location.hash === '#github') setGhOpen(true); };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
   const votingOpen = now >= Number(milestone.deadline) && !milestone.finalized;
 
   const submit = async () => {
     setActionError(null);
-    if (!address) return;
+    if (!address || ghOpen) return;
     const confidenceNumber = Number(confidence);
     if (!Number.isInteger(confidenceNumber) || confidenceNumber < 1 || confidenceNumber > 100) {
       setActionError('Confidence must be a whole number from 1 to 100.');
@@ -690,37 +764,51 @@ function VerifierPanel({ milestoneHash, milestone, isVerifier, hasVoted, evidenc
               <Clock3 size={17} /> Voting opens in {formatCountdown(Number(milestone.deadline) - now)}. Use the time to inspect evidence and escrow funding.
             </div>
           )}
-          <div className={styles.voteChoice} role="radiogroup" aria-label="Completion verdict">
-            <button type="button" className={approve ? styles.voteActive : ''} onClick={() => setApprove(true)}><CheckCircle2 size={16} /> Complete</button>
-            <button type="button" className={!approve ? styles.voteActiveDanger : ''} onClick={() => setApprove(false)}><XCircle size={16} /> Not complete</button>
+          <div className={styles.voteChoice} role="group" aria-label="Completion verdict">
+            <button type="button" className={approve ? styles.voteActive : ''} aria-pressed={approve} onClick={() => setApprove(true)}><CheckCircle2 size={16} /> Complete</button>
+            <button type="button" className={!approve ? styles.voteActiveDanger : ''} aria-pressed={!approve} onClick={() => setApprove(false)}><XCircle size={16} /> Not complete</button>
           </div>
           <label className={styles.fieldLabel}>Encrypted confidence: {confidence}/100
             <input type="range" min="1" max="100" value={confidence} onChange={(event) => setConfidence(event.target.value)} />
           </label>
-          <GitHubEvidence onChange={(m) => {
-            setGhSnap(m);
-            if (!m && appliedDigest.current && evidence === appliedDigest.current) {
-              setEvidence('');
-              appliedDigest.current = '';
-            }
-          }} />
-          {ghSnap && (
-            <button type="button" className={styles.ghostBtn} onClick={() => {
-              const d = evidenceDigest(ghSnap);
-              appliedDigest.current = d;
-              setEvidence(d);
-            }}>
-              Use manifest digest <span className="mono">{evidenceDigest(ghSnap)}</span>
+
+          {/* GitHub evidence is a separate scene; the component stays mounted so
+              a loaded snapshot survives a round trip */}
+          <div hidden={ghOpen}>
+            <button type="button" className={styles.ghostBtn} onClick={() => setGhOpen(true)}>
+              <GitPullRequest size={14} /> Check GitHub evidence
             </button>
-          )}
-          <label className={styles.fieldLabel}>Evidence URI or note (public root only)
-            <textarea value={evidence} onChange={(event) => {
-              appliedDigest.current = '';
-              setEvidence(event.target.value);
-            }} rows={3} />
-          </label>
+            <label className={styles.fieldLabel}>Evidence URI or note (public root only)
+              <textarea value={evidence} onChange={(event) => {
+                appliedDigest.current = '';
+                setEvidence(event.target.value);
+              }} rows={3} />
+            </label>
+          </div>
+          <div hidden={!ghOpen}>
+            <GitHubEvidence onChange={(m) => {
+              setGhSnap(m);
+              if (!m && appliedDigest.current && evidence === appliedDigest.current) {
+                setEvidence('');
+                appliedDigest.current = '';
+              }
+            }} />
+            {ghSnap && (
+              <button type="button" className={styles.ghostBtn} onClick={() => {
+                const d = evidenceDigest(ghSnap);
+                appliedDigest.current = d;
+                setEvidence(d);
+                setGhOpen(false);
+              }}>
+                Use manifest digest <span className="mono">{evidenceDigest(ghSnap)}</span>
+              </button>
+            )}
+            <button type="button" className={styles.ghostBtn} onClick={() => setGhOpen(false)}>
+              Enter evidence manually
+            </button>
+          </div>
           <div className={styles.rootPreview}>{evidence.trim() ? <>Evidence root <span className="mono">{shortHex(evidenceRootFromInput(evidence), 10, 8)}</span></> : 'No evidence selected'}</div>
-          <button className={styles.primaryAction} type="button" onClick={submit} disabled={!votingOpen || voteTx.isBusy || encrypt.isPending}>
+          <button className={styles.primaryAction} type="button" onClick={submit} disabled={!votingOpen || voteTx.isBusy || encrypt.isPending || ghOpen}>
             <Vote size={16} /> {encrypt.isPending ? 'Encrypting ballot + confidence…' : txButtonLabel(voteTx.status, votingOpen ? 'Submit encrypted verdict' : 'Wait for evidence deadline')}
           </button>
           <TxFeedback status={voteTx.status} error={voteTx.error} hash={voteTx.hash} />
@@ -909,11 +997,22 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
   const data = useSealedPayrollData(milestoneHash);
   const [metadata, setMetadata] = useState<StoredPayrollMetadata | null>(null);
   const [settledTxHash, setSettledTxHash] = useState<Hex | undefined>();
+  const [view, setView] = useState<'receipt' | 'terms' | 'privacy' | 'cipher'>('receipt');
+  const viewHead = useRef<HTMLHeadingElement>(null);
+  const defaultWrap = useRef<HTMLDivElement>(null);
+  const mountedView = useRef(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMetadata(recallPayrollMetadata(milestoneHash)), 0);
     return () => window.clearTimeout(timer);
   }, [milestoneHash]);
+
+  useEffect(() => {
+    if (!mountedView.current) { mountedView.current = true; return; }
+    if (view === 'receipt') defaultWrap.current?.querySelector('h1')?.focus({ preventScroll: true });
+    else viewHead.current?.focus();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [view]);
 
   if (data.isLoading) {
     return (
@@ -956,27 +1055,14 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
   const showOwnBalance = (isPayee && !isSponsor) || (isSponsor && settled);
   const settlementOpen = !settled && (milestone.finalized || now >= Number(milestone.deadline) + 7 * 86_400);
 
+  const viewTitle = view === 'terms' ? 'Public terms & splits' : view === 'privacy' ? 'Privacy & access' : view === 'cipher' ? 'Ciphertext inspector' : '';
+  const canSignRoles = isConnected && ((isSponsor && !settled) || (data.isVerifier && !settled) || settlementOpen);
+
   return (
     <>
       <NetworkBanner />
-      <ReceiptHero
-        milestoneHash={milestoneHash}
-        milestone={milestone}
-        splits={data.splits}
-        phase={phase}
-        now={now}
-        maxVerifiers={data.maxVerifiers}
-        quorum={data.quorum}
-        weightedThreshold={data.weightedThreshold}
-        metadata={metadata}
-      />
 
-      {!isConnected && (
-        <div className={styles.connectNotice}>
-          <WalletCards size={18} /> Read-only inspection works without a wallet. Connect a sponsor, verifier, or observer wallet for actions.
-        </div>
-      )}
-
+      {/* read errors and settlement receipts stay visible above the view switch */}
       {data.error && (
         <div className={styles.networkBanner}>
           <span>Some chain reads failed — showing the last complete snapshot.</span>
@@ -990,50 +1076,109 @@ export function PayrollCockpit({ milestoneHash }: { milestoneHash: Hex }) {
         </a>
       )}
 
-      <div className={styles.actionGrid}>
-        {isConnected && isSponsor && !settled && <SponsorPanel milestoneHash={milestoneHash} milestone={milestone} now={now} />}
-        {isConnected && data.isVerifier && !settled && (
-          <VerifierPanel
-            milestoneHash={milestoneHash}
-            milestone={milestone}
-            isVerifier={data.isVerifier}
-            hasVoted={data.hasVoted}
-            evidenceRoot={data.evidenceRoot}
-            now={now}
-          />
-        )}
-        {isConnected && settlementOpen && (
-          <SettlementPanel milestoneHash={milestoneHash} milestone={milestone} now={now} onSettled={setSettledTxHash} />
-        )}
-      </div>
-
-      {isConnected && showOwnBalance && address && (
-        <section className={styles.actionPanel}>
-          <div className={styles.panelTitle}>
-            <WalletCards size={19} />
-            <div><h2>Your token balance</h2><p>Your own cUSDC balance — not the individual payout, which stays encrypted.</p></div>
-          </div>
-          <DecryptableTokenBalance key={address} account={address} />
+      {view !== 'receipt' && (
+        <section aria-label={viewTitle}>
+          <button type="button" className={styles.backBtn} onClick={() => setView(view === 'cipher' ? 'privacy' : 'receipt')}>
+            <ChevronLeft size={14} /> {view === 'cipher' ? 'Back to privacy & access' : 'Back to receipt'}
+          </button>
+          <h1 ref={viewHead} tabIndex={-1} className={styles.viewHead}>{viewTitle}</h1>
+          {view === 'terms' && (
+            <TermsView
+              splits={data.splits}
+              milestone={milestone}
+              milestoneHash={milestoneHash}
+              maxVerifiers={data.maxVerifiers}
+              quorum={data.quorum}
+              weightedThreshold={data.weightedThreshold}
+              metadata={metadata}
+            />
+          )}
+          {view === 'privacy' && (
+            <>
+              <PrivacyLens isSponsor={isSponsor} isBuilder={isBuilder} isVerifier={data.isVerifier} />
+              <p><button type="button" className={styles.textAction} onClick={() => setView('cipher')}>
+                Inspect ciphertext <ArrowRight size={13} />
+              </button></p>
+            </>
+          )}
+          {view === 'cipher' && (
+            <CiphertextPanel
+              key={`${milestoneHash}:${address ?? 'anon'}:${milestone.escrowedAmountHandle}`}
+              milestone={milestone}
+              viewers={data.viewers}
+              canDecrypt={canDecryptEscrow}
+            />
+          )}
         </section>
       )}
 
-      <details className={styles.details}>
-        <summary>Privacy lens — who can see what</summary>
-        <div className={styles.detailsBody}>
-          <PrivacyLens isSponsor={isSponsor} isBuilder={isBuilder} isVerifier={data.isVerifier} />
+      <div hidden={view !== 'receipt'} ref={defaultWrap}>
+        <ReceiptHero
+          milestoneHash={milestoneHash}
+          milestone={milestone}
+          phase={phase}
+          now={now}
+          maxVerifiers={data.maxVerifiers}
+          quorum={data.quorum}
+          weightedThreshold={data.weightedThreshold}
+          metadata={metadata}
+        />
+
+        {!isConnected && (
+          <div className={styles.connectNotice}>
+            <WalletCards size={18} /> Read-only inspection works without a wallet. Connect a sponsor, verifier, or observer wallet for actions.
+          </div>
+        )}
+
+        <p className={styles.viewLinks}>
+          <button type="button" className={styles.textAction} onClick={() => setView('terms')}>Public terms &amp; splits <ArrowRight size={13} /></button>
+          <button type="button" className={styles.textAction} onClick={() => setView('privacy')}>Privacy &amp; access <ArrowRight size={13} /></button>
+        </p>
+
+        {canSignRoles && address && (
+          <dl className={styles.termList}>
+            <div><dt>Connected wallet</dt><dd className="mono">{address}</dd></div>
+            <div><dt>Sponsor</dt><dd className="mono">{milestone.sponsor}</dd></div>
+            <div><dt>Builder</dt><dd className="mono">{milestone.builder}</dd></div>
+            <div><dt>Evidence deadline</dt><dd>{new Date(Number(milestone.deadline) * 1000).toLocaleString()}</dd></div>
+            {data.splits.length
+              ? data.splits.map((sp, i) => (
+                <div key={i}>
+                  <dt>Recipient {i + 1}</dt>
+                  <dd><span className="mono">{sp.wallet}</span> · {(sp.shareBps / 100).toFixed(2)}%</dd>
+                </div>
+              ))
+              : <div><dt>Recipients</dt><dd>No split data available</dd></div>}
+          </dl>
+        )}
+
+        <div className={styles.actionGrid}>
+          {isConnected && isSponsor && !settled && <SponsorPanel milestoneHash={milestoneHash} milestone={milestone} now={now} />}
+          {isConnected && data.isVerifier && !settled && (
+            <VerifierPanel
+              milestoneHash={milestoneHash}
+              milestone={milestone}
+              isVerifier={data.isVerifier}
+              hasVoted={data.hasVoted}
+              evidenceRoot={data.evidenceRoot}
+              now={now}
+            />
+          )}
+          {isConnected && settlementOpen && (
+            <SettlementPanel milestoneHash={milestoneHash} milestone={milestone} now={now} onSettled={setSettledTxHash} />
+          )}
         </div>
-      </details>
-      <details className={styles.details}>
-        <summary>Ciphertext inspector</summary>
-        <div className={styles.detailsBody}>
-          <CiphertextPanel
-            key={`${milestoneHash}:${address ?? 'anon'}:${milestone.escrowedAmountHandle}`}
-            milestone={milestone}
-            viewers={data.viewers}
-            canDecrypt={canDecryptEscrow}
-          />
-        </div>
-      </details>
+
+        {isConnected && showOwnBalance && address && (
+          <section className={styles.actionPanel}>
+            <div className={styles.panelTitle}>
+              <WalletCards size={19} />
+              <div><h2>Your token balance</h2><p>Your own cUSDC balance — not the individual payout, which stays encrypted.</p></div>
+            </div>
+            <DecryptableTokenBalance key={address} account={address} />
+          </section>
+        )}
+      </div>
     </>
   );
 }

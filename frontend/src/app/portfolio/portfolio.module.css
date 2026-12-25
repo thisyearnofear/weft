@@ -63,9 +63,7 @@
   border: 1px solid rgba(24,28,35,.4); background: transparent; padding: 11px 12px; color: inherit;
 }
 .error { color: var(--red); font-size: 13.5px; overflow-wrap: anywhere; }
-.reviewIds { margin-top: 14px; font-size: 13.5px; }
-.reviewIds summary { cursor: pointer; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
-.reviewIds ul { list-style: none; padding: 4px 0; margin: 0; }
+.reviewIds { margin: 14px 0; font-size: 13.5px; list-style: none; padding: 4px 0; }
 .reviewIds li { display: flex; align-items: center; gap: 12px; padding: 5px 0; flex-wrap: wrap; }
 .fullId { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 .inlineBtn { background: none; border: 0; color: var(--red); cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import styles from './proof.module.css';
 
-type View = 'Public' | 'Sponsor' | 'Recipient';
+export type View = 'Public' | 'Sponsor' | 'Recipient';
 const VIEWS: View[] = ['Public', 'Sponsor', 'Recipient'];
 const CAPTIONS: Record<View, string> = {
   Public: 'Anyone can see wallets, splits and the verdict.',
@@ -31,21 +30,19 @@ function Row({ label, value, sealed }: { label: string; value: string; sealed: b
 /**
  * Who-can-see-what lens over one deliberately fictional paid receipt. Values
  * change with the viewer; sealed fields are never present in the DOM, only
- * woven redaction strips.
+ * woven redaction strips. Controlled: the parent scene owns the view.
  */
-export function PrivacyLens() {
-  const [view, setView] = useState<View>('Public');
+export function PrivacyLens({ view, onChange }: { view: View; onChange: (v: View) => void }) {
   return (
-    <section className={styles.lens} aria-label="Who can see what?">
-      <h2 className={styles.lensTitle}>Who can see what?</h2>
+    <div className={styles.lens}>
       <div className={styles.lensBtns} role="group" aria-label="View as">
         {VIEWS.map((v) => (
-          <button key={v} type="button" className={styles.lensBtn} aria-pressed={view === v} onClick={() => setView(v)}>
+          <button key={v} type="button" className={styles.lensBtn} aria-pressed={view === v} onClick={() => onChange(v)}>
             {v}
           </button>
         ))}
       </div>
-      <p className={styles.lensFine}>Fictional example · No wallet access</p>
+      <p className={styles.lensFine}>Fictional receipt · No wallet access</p>
       <div className={styles.receipt}>
         <dl>
           <Row label="Decision" value="Paid" sealed={false} />
@@ -60,6 +57,6 @@ export function PrivacyLens() {
         </div>
       </div>
       <p className={styles.lensCaption} aria-live="polite">{CAPTIONS[view]}</p>
-    </section>
+    </div>
   );
 }

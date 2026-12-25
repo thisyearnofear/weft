@@ -1,0 +1,26 @@
+/* StitchProgress — monospace segmented stitch progress shared across surfaces. */
+
+.progress { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; justify-content: center; }
+.progressLine { display: flex; gap: 4px; flex: 1; min-width: 0; max-width: 236px; }
+.seg {
+  position: relative; flex: 1; min-width: 0; height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(24,28,35,.25) 0 4px, transparent 4px 8px);
+}
+.seg::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 4px, rgba(30,63,174,.35) 4px 8px);
+  transform: scaleX(0); transform-origin: left center;
+}
+.segOn::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .seg::after { transition: transform .45s cubic-bezier(.22,1,.36,1); }
+}
+.progressText {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+  color: rgba(24,28,35,.7); white-space: nowrap; flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .progressText { font-size: 10px; letter-spacing: 0; }
+  .progressLine { gap: 2px; }
+}

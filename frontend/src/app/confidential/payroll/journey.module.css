@@ -1,0 +1,92 @@
+/* journey.module.css — focused step-stage shared by the work-order builder
+   and the portfolio chooser. Paper/ink editorial, calm native controls. */
+
+.stage { max-width: 780px; margin: 0 auto; padding: clamp(18px, 4vh, 40px) 0 40px; }
+.progressWrap { display: flex; margin-bottom: clamp(20px, 4vh, 40px); }
+
+.kicker {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--red); margin: 0 0 10px;
+}
+.heading {
+  font-family: var(--serif); font-weight: 700; letter-spacing: -.03em;
+  font-size: clamp(1.8rem, 4.6vw, 2.7rem); line-height: 1.06; margin: 0; outline: none;
+}
+.heading em { font-style: italic; color: var(--blue); font-weight: 400; }
+.lede { font-size: clamp(14.5px, 1.3vw, 16.5px); line-height: 1.5; color: rgba(24,28,35,.84); max-width: 54ch; margin: 12px 0 0; }
+.lede b { color: var(--blue); }
+.caption { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(24,28,35,.62); margin: 10px 0 0; }
+
+.error {
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+  border-left: 3px solid var(--red); color: var(--red);
+  padding: 8px 12px; margin: 16px 0 0; overflow-wrap: anywhere;
+}
+.status { font-family: var(--mono); font-size: 12px; color: var(--blue); margin: 14px 0 0; overflow-wrap: anywhere; }
+.status small { display: block; color: rgba(24,28,35,.6); margin-top: 2px; }
+
+.navRow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
+.back {
+  font-family: var(--mono); font-size: 13px; border: 0; background: none; color: var(--ink);
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 10px 2px; min-height: 44px;
+}
+.next {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 160px; justify-content: center;
+  font-family: var(--mono); font-size: 14px; letter-spacing: .05em;
+  border: 1.5px solid var(--ink); background: var(--ink); color: #f6f3eb; cursor: pointer;
+  padding: 13px 20px; min-height: 50px;
+}
+@media (hover: hover) and (pointer: fine) { .next:not(:disabled):hover { background: var(--blue); border-color: var(--blue); } }
+.next:disabled { opacity: .45; cursor: default; }
+.next:focus-visible, .back:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.quiet {
+  display: inline-block; margin-top: 22px;
+  font-family: var(--mono); font-size: 12px; color: rgba(24,28,35,.72);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.quiet:hover { color: var(--blue); }
+
+/* allocation tape — woven split preview (scene 3) */
+.tape { margin: 18px 0 6px; }
+.tapeBar { display: flex; height: 22px; border: 1px solid rgba(24,28,35,.45); overflow: hidden; }
+.tapeBar span { display: block; min-width: 0; transition: width .25s ease; }
+.tapeBar span:nth-child(3n+1) { background: var(--ink); }
+.tapeBar span:nth-child(3n+2) { background: var(--blue); }
+.tapeBar span:nth-child(3n+3) { background: var(--red); }
+@media (prefers-reduced-motion: reduce) { .tapeBar span { transition: none; } }
+
+/* review receipt (scene 4) */
+.review {
+  border: 1px solid rgba(24,28,35,.45); background: rgba(255,255,255,.4);
+  padding: 16px 18px; margin-top: 18px;
+}
+.review dl, .review div { min-width: 0; }
+.termLine { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px dashed rgba(24,28,35,.25); }
+.termLine:last-of-type { border-bottom: 0; }
+.termLine dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(24,28,35,.66); }
+.termLine dd { margin: 0; font-size: 13.5px; text-align: right; overflow-wrap: anywhere; }
+.termLine dd :global(.mono) { font-size: 12px; }
+.preWrap { white-space: pre-wrap; }
+.reviewNote { font-size: 13px; line-height: 1.55; color: rgba(24,28,35,.78); margin: 14px 0 0; }
+.reviewWarn {
+  font-size: 13px; line-height: 1.55; margin: 12px 0 0; padding: 10px 12px;
+  border-left: 3px solid var(--red); background: rgba(194,47,30,.06);
+}
+.signNote { font-family: var(--mono); font-size: 12px; color: var(--ink); margin: 14px 0 0; }
+.addrRow { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-family: var(--mono); font-size: 11.5px; }
+.addrRow a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+/* a little air under the heading before the chooser list */
+.heading + * { margin-top: 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage > section { animation: jr-in .25s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes jr-in { from { transform: translateY(8px); opacity: .5; } to { transform: none; opacity: 1; } }
+}
+
+@media (max-width: 640px) {
+  .stage { padding-top: 12px; }
+  .heading { font-size: clamp(1.6rem, 7.5vw, 2.1rem); }
+  .next { flex: 1; }
+}
