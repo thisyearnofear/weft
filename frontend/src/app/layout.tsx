@@ -12,26 +12,28 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://weft.persidian.com'),
   title: {
-    default: 'Weft — Milestone Release for Program Offices',
+    default: 'Weft — Proof of work, private pay',
     template: '%s · Weft',
   },
   description:
-    'Program officers: Weft verifies post-award checklists and writes a receipt back to your grant system of record. Canton is optional private settlement for pilots.',
-  keywords: ['milestone funding', 'program office', 'Canton', 'institutional settlement', 'autonomous agents', 'escrow', 'grant programs'],
+    'Confidential milestone payments onchain: reviewers vote in private, only the verdict is public, and payout or refund settles with a proof anyone can check.',
+  keywords: ['confidential payments', 'milestone payments', 'Zama FHE', 'encrypted ballots', 'freelancer escrow', 'BSC', 'verifiable receipts'],
   applicationName: 'Weft',
   openGraph: {
     type: 'website',
     url: 'https://weft.persidian.com',
     siteName: 'Weft',
-    title: 'Weft — Milestone Release for Program Offices',
+    title: 'Weft — Proof of work, private pay',
     description:
-      'Agents verify checkable deliverables; private settlement for program issuers and funders. No public-chain leakage of counterparties.',
+      'Reviewers vote in private. Only the verdict is public. Payout or refund settles onchain with a proof anyone can check — no wallet needed to inspect.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Weft — Milestone Release for Program Offices',
+    site: '@thisyearnofear',
+    creator: '@thisyearnofear',
+    title: 'Weft — Proof of work, private pay',
     description:
-      'Agents verify checkable deliverables for program offices. Private Canton settlement; public EVM wedge on testnet.',
+      'Reviewers vote in private. Only the verdict is public. Payout or refund settles onchain with a proof anyone can check.',
   },
 };
 

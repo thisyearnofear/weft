@@ -2,19 +2,19 @@ import type { Metadata } from 'next';
 import { DecisionChallenge } from './DecisionChallenge';
 
 const PROOF_DESCRIPTION =
-  'Imagine you hired a developer. Predict which job pays, test a one-point change and inspect the real testnet receipts. No wallet needed.';
+  'Two jobs. Two yes votes each. Only one pays — can you tell which? Inspect the real testnet receipts. 60 seconds, no wallet.';
 
 export const metadata: Metadata = {
   title: 'Decision challenge',
   description: PROOF_DESCRIPTION,
   openGraph: {
     type: 'website',
-    title: 'Weft · Decision challenge',
+    title: 'Two jobs. Two yes votes each. Which pays out?',
     description: PROOF_DESCRIPTION,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Weft · Decision challenge',
+    title: 'Two jobs. Two yes votes each. Which pays out?',
     description: PROOF_DESCRIPTION,
   },
 };
