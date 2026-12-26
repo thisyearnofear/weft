@@ -15,6 +15,11 @@ const ALLOWED_EVENTS = new Set([
   "heroproof_proof_click",
   "create_started",
   "share_click",
+  "proof_answer",
+  "proof_point_added",
+  "proof_complete",
+  "proof_copy_link",
+  "proof_feedback_copy",
 ]);
 
 const EVENTS_FILE =
@@ -37,8 +42,16 @@ export async function POST(req: Request) {
       ts: Date.now(),
     });
 
-    await mkdir(path.dirname(EVENTS_FILE), { recursive: true });
-    await appendFile(EVENTS_FILE, line + "\n");
+    // Serverless filesystems are ephemeral, so the durable record on Vercel is
+    // the runtime log: query for "weft-event" in the deployment's log drain.
+    // The JSONL append still serves the self-hosted VPS deployment.
+    console.log(`weft-event ${line}`);
+    try {
+      await mkdir(path.dirname(EVENTS_FILE), { recursive: true });
+      await appendFile(EVENTS_FILE, line + "\n");
+    } catch {
+      // Read-only/ephemeral filesystem — the stdout line above is the record.
+    }
   } catch {
     // Never surface tracking failures to the client.
   }

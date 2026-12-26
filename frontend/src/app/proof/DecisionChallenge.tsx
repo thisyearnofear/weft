@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { drawWeave } from '@/app/confidential/payroll/weave';
 import { EXAMPLE_SETTLEMENTS } from '@/app/confidential/payroll/ReceiptReplay';
 import { WarpMark } from '@/components/WarpMark';
+import { captureSource, track } from '@/lib/track';
 import { StitchProgress } from '@/components/StitchProgress';
 import { DecisionLoom } from './DecisionLoom';
 import { PrivacyLens, type View } from './PrivacyLens';
@@ -128,6 +129,18 @@ export function DecisionChallenge() {
   const firstOptRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLTextAreaElement>(null);
   const mounted = useRef(false);
+  const completedRef = useRef(false);
+
+  // channel attribution for shared links (?src=) — session-only, first touch
+  useEffect(() => { captureSource(); }, []);
+
+  // one completion event per page load when scene 5 is first reached
+  useEffect(() => {
+    if (step === 5 && !completedRef.current) {
+      completedRef.current = true;
+      track('proof_complete');
+    }
+  }, [step]);
 
   // Focus the scene title and return to the top on scene change (not on mount).
   useEffect(() => {
@@ -162,6 +175,7 @@ export function DecisionChallenge() {
     } catch {
       setCopied(SHARE_URL);
     }
+    track('proof_copy_link');
   };
 
   const copyFeedback = async () => {
@@ -176,6 +190,7 @@ export function DecisionChallenge() {
       feedbackRef.current?.focus();
       feedbackRef.current?.select();
     }
+    track('proof_feedback_copy');
   };
 
   const sceneTitle = (node: React.ReactNode) => (
@@ -215,7 +230,7 @@ export function DecisionChallenge() {
             <p className={styles.disclosure}>Test tokens · No wallet · Scripted scores, not decrypted votes</p>
             <div className={styles.options} role="group" aria-label="Your prediction" ref={firstOptRef}>
               {OPTIONS.map((o) => (
-                <button key={o} type="button" className={styles.optBtn} onClick={() => { setGuess(o); setAdded(false); setView('Public'); go(2); }}>{o}</button>
+                <button key={o} type="button" className={styles.optBtn} onClick={() => { track('proof_answer', { guess: o }); setGuess(o); setAdded(false); setView('Public'); go(2); }}>{o}</button>
               ))}
             </div>
           </section>
@@ -264,7 +279,7 @@ export function DecisionChallenge() {
             <div className={styles.actionRow}>
               <button
                 type="button" className={`${styles.ctaBtn} ${styles.pointBtn}`} ref={addRef}
-                onClick={() => (added ? go(4) : setAdded(true))}
+                onClick={() => { if (added) { go(4); } else { setAdded(true); track('proof_point_added'); } }}
               >
                 {added ? 'Who can see the votes? →' : '+1 point'}
               </button>
@@ -308,6 +323,11 @@ export function DecisionChallenge() {
               })}
             </div>
             <a href="/verify#receipts" target="_blank" rel="noreferrer" className={styles.ctaLink}>Inspect the proof →</a>
+            <div className={styles.completionStamp} aria-label="Completion stamp: the loom keeps score">the loom keeps score</div>
+            <p className={styles.stampHint}>
+              You reached the end. If someone sent you here, reply with this
+              phrase where you found it — that’s how we know the loom worked.
+            </p>
             <p className={styles.subLinks}>
               <a href="/confidential/payroll#create" target="_blank" rel="noreferrer">Create work order</a>
               <button type="button" className={styles.linkBtn} onClick={restart}>Restart</button>
