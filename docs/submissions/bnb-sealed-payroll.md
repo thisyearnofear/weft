@@ -1,5 +1,18 @@
 # Weft Sealed Payroll | Judge walkthrough
 
+> **Submission record (submitted 2026-12-26, BNB Privacy Hackathon, HackQuest)**
+>
+> | Field | Value |
+> |---|---|
+> | HackQuest project | [weft — sealed payroll](https://www.hackquest.io/projects/weft-%E2%80%94-sealed-payroll) — Meets Entry Standard |
+> | Prize track / custom track | Zama — Confidential Onchain Finance |
+> | Codebase URL | https://github.com/thisyearnofear/weft |
+> | App website URL | https://weft.persidian.com/proof |
+> | X post URL | https://x.com/UNgethe/status/2136725576002261111 (two-post thread) |
+> | Video pitch URL | https://youtu.be/mSU4Lttc2ds (unlisted, 1m 49s) |
+>
+> The older `weft` HackQuest project is frozen because the OKX.AI Genesis hackathon is in its voting phase; the sealed-payroll entry is a separate project. The pitch video source lives in `videos/bnb-zama-pitch/` (render: `renders/bnb-zama-pitch-v1.mp4`). The video was also uploaded as the project's demo and pitch video on HackQuest.
+
 A sponsor wants to pay a contractor without publishing compensation or giving the last reviewer a chance to copy earlier onchain votes. A confidential transfer alone cannot decide whether the reviews justify releasing escrow. Weft evaluates the payment rule on ciphertext and publishes a verifiable decision.
 
 ## The payday challenge
