@@ -4,7 +4,9 @@
 
 **Two reviewers said yes on both work orders. Why did only one pay?**
 
-[Start with the wallet-free judge walkthrough](docs/submissions/bnb-sealed-payroll.md) or run the [decision challenge](frontend/src/app/proof) at `/proof` in the frontend. Two recorded BSC testnet milestones use Zama FHE to check the number and combined confidence of approvals without publishing the individual ballots. A proof of the final verdict gates an encrypted ERC-7984 payout or refund. The rehearsal inputs are scripted and disclosed separately; these are test assets, not customer payments.
+[Play the wallet-free challenge](https://weft.persidian.com/proof) · [Inspect the settlements](https://weft.persidian.com/verify) · [Judge walkthrough](docs/submissions/bnb-sealed-payroll.md)
+
+Two recorded BSC testnet milestones use Zama FHE to check the number and combined confidence of approvals without publishing the individual ballots. A proof of the final verdict gates an encrypted ERC-7984 payout or refund. The rehearsal inputs are scripted and disclosed separately; these are test assets, not customer payments.
 
 - [BSC contract and tests](contracts-bnb/README.md) · [Deployment](contracts-bnb/deployments/bsc-testnet.json) · [Public receipt checker](scripts/bnb/verify-receipts.mjs)
 - [Privacy and access model](docs/BNB_PRIVACY_HACKATHON.md#privacy-matrix-and-trust-model) · [First-use pilot](docs/design/payroll-pilot.md)

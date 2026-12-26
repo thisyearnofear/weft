@@ -2,11 +2,11 @@ import { threshold } from './examples';
 import styles from './proof.module.css';
 
 /** Stitch ruler 0–2×threshold with the threshold notch and drawn score segments. */
-export function ConfidenceRule({ scores, simulation = false }: { scores: readonly [number, number]; simulation?: boolean }) {
+export function ConfidenceRule({ scores, simulation = false, className }: { scores: readonly [number, number]; simulation?: boolean; className?: string }) {
   const sum = scores[0] + scores[1];
   const total = threshold * 2;
   return (
-    <div className={styles.rule} aria-label={`Yes confidence ${scores[0]} plus ${scores[1]} totals ${sum} of ${total}; threshold ${threshold}`}>
+    <div className={`${styles.rule} ${className ?? ''}`} aria-label={`Yes confidence ${scores[0]} plus ${scores[1]} totals ${sum} of ${total}; threshold ${threshold}`}>
       <div className={styles.ruleTrack}>
         <div className={styles.ruleFill}>
           <span className={styles.ruleSeg1} style={{ width: `${(scores[0] / total) * 100}%` }} />

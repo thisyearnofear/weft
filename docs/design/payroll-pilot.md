@@ -2,11 +2,11 @@
 
 **Goal:** Can a contractor or sponsor explain a decision and verify its public record without help? This is not a recruitment list or a claim of adoption. Use an anonymous session label; keep identities, private messages and raw notes out of this repository.
 
-## Cold start (60 seconds)
+## First attempt
 
 Recruit for one task, not a wallet connection. Use a public build of the same revision as the evidence. No downloads, funds, accounts, keys or extensions. Do not show the walkthrough, answer, or the demo video first.
 
-> Open the challenge, make your choice, and find out what happened to the second payment. Where, if anywhere, did you hesitate?
+> No wallet or real money. Try the [testnet challenge](https://weft.persidian.com/proof) without help. Which decision made you hesitate?
 
 After their first attempt, ask in order:
 
@@ -26,6 +26,16 @@ Do not coach during the task. Record first choice separately from understanding 
 | Control | Understands that the slider cannot change a recorded settlement |
 
 Report observed counts with denominators and device mix, including incomplete sessions. Aim for five sessions across mobile and desktop, including someone who approves work and someone who delivers it. General UX reviewers can find friction; don't count them as payroll customers. Do not call a public invitation, page view, or team QA a completed session.
+
+## Reading the challenge results
+
+Use a separate first-touch link per channel, e.g. `/proof?src=alphabeta`, `/proof?src=zama`, `/proof?src=sideproject` or `/proof?src=ethdev`. Compare `weft-event` log entries for `props.version = 2` in the same UTC window and source. Record counts while runtime logs are still available.
+
+- **Completion:** `proof_complete` / `proof_start`. Completing now requires answering C, not just viewing a receipt.
+- **First answer on C:** report `verdict = refund` among `proof_complete` events. The one yes vote misses quorum. This is a comprehension signal, not proof of learning.
+- **Friction:** compare `proof_answer`, `proof_point_added` (reached or passed 100), `proof_lens` (first view tried) and `proof_case` (reached C). Compare counts, not individual paths.
+
+Include raw denominators. Events fire at most once per challenge mount; reloads, lost events and sessions spanning a window can skew ratios. Unknown sources are unattributed. A copied stamp, a copy attempt or a correct guess does not identify a tester. Exclude internal QA; never infer hiring intent from a completion.
 
 ## Optional developer follow-up
 

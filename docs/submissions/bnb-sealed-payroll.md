@@ -2,19 +2,21 @@
 
 A sponsor wants to pay a contractor without publishing compensation or giving the last reviewer a chance to copy earlier onchain votes. A confidential transfer alone cannot decide whether the reviews justify releasing escrow. Weft evaluates the payment rule on ciphertext and publishes a verifiable decision.
 
-## The 60-second challenge
+## The payday challenge
 
-Open `/proof` in the app. The challenge is a five-scene guided narrative with one interaction per scene:
+Open [the challenge](https://weft.persidian.com/proof). No wallet, sign-up or real funds required. Five scenes, one task each:
 
-1. **Predict** which of two work orders pays — both received two yes votes.
-2. **Discover** why only one paid: affirmative confidence threads combine against the 100-point threshold (170 vs 10). The explanation responds to the answer you actually picked.
-3. **Experiment** — the second example starts one point short at 99; press **+1 point** and watch the final stitch cross the threshold. The recorded refund never changes.
-4. **Explore** who can see what: the decision loom seals the votes, then the same receipt is viewed as public, sponsor and recipient.
-5. **Verify** — inspect the two recorded receipts and continue to the technical evidence.
+1. **Predict** which of two work tickets pays — a checkout job and an order-tracking job, each with three reviewers and visible yes/no confidence threads. The A/B job titles are illustrative; the real records are settlement receipts.
+2. **Discover** why only one paid: affirmative confidence threads combine against the 100-point threshold (170 vs 10); the no votes end at zero. The explanation responds to the answer you actually picked.
+3. **Experiment** — drag job B's other yes score along a stitch ruler to land the total on exactly 100. ±1 steppers make the precise value reachable on touch; the recorded refund never changes.
+4. **Explore** who can see the funded amount: the decision loom seals the votes, and the same fictional receipt is viewed as public, client and recipient to see who can read the amount.
+5. **Decide** a fresh case — one reviewer is certain (Yes · 100) and two say no. Pay or refund, get the reason, then inspect the two recorded receipts.
 
-The first four scenes are a **local illustration**. They do not send votes, decrypt live data, or change either recorded outcome. No wallet required. Scene five links the real testnet records. Technical depth is never hidden behind the tutorial: `/verify` is a standalone page with both receipts, the verdict-proof and settlement transactions, the public-versus-sealed data matrix, privacy limitations, the read-only verification command and an unrestricted confidence playground.
+The three jobs are illustrations. The two linked A/B receipts are real BSC testnet records; C is simulated. Your answers never submit a ballot or change a payment. The demo counts first choices by channel, not unique people. Roles and written feedback stay local unless you share them yourself.
 
-[Before predicting](../evidence/bnb-challenge.png) · [Recorded outcomes](../evidence/bnb-challenge-result.png) · [GitHub evidence on mobile](../evidence/bnb-github-evidence.png)
+Skip straight to [settlements](https://weft.persidian.com/verify#receipts), [privacy and limits](https://weft.persidian.com/verify#privacy), [the read-only check](https://weft.persidian.com/verify#check) or [the score simulator](https://weft.persidian.com/verify#playground).
+
+Build screenshots: [Prediction](../evidence/bnb-payday.jpg) · [Privacy on mobile](../evidence/bnb-payday-privacy.jpg) · [Result and receipts](../evidence/bnb-payday-result.jpg) · [GitHub evidence on mobile](../evidence/bnb-github-evidence.png)
 
 <details>
 <summary>Why a simple majority would have paid both</summary>

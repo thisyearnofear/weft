@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   description: PROOF_DESCRIPTION,
   openGraph: {
     type: 'website',
-    title: 'Two jobs. Two yes votes each. Which pays out?',
+    title: 'It’s payday. Which job pays?',
     description: PROOF_DESCRIPTION,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Two jobs. Two yes votes each. Which pays out?',
+    title: 'It’s payday. Which job pays?',
     description: PROOF_DESCRIPTION,
   },
 };

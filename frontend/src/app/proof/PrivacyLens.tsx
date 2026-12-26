@@ -3,11 +3,15 @@
 import styles from './proof.module.css';
 
 export type View = 'Public' | 'Sponsor' | 'Recipient';
-const VIEWS: View[] = ['Public', 'Sponsor', 'Recipient'];
+const VIEWS: { value: View; label: string }[] = [
+  { value: 'Public', label: 'Public' },
+  { value: 'Sponsor', label: 'Client' },
+  { value: 'Recipient', label: 'Recipient' },
+];
 const CAPTIONS: Record<View, string> = {
-  Public: 'Anyone can see wallets, splits and the verdict.',
-  Sponsor: 'Sponsors can read escrow and grant access.',
-  Recipient: 'Your balance isn’t a single payment. Escrow needs a separate grant.',
+  Public: 'The public sees the split and verdict, not the amount. Try another view.',
+  Sponsor: 'Clients see what they set aside, but not individual votes.',
+  Recipient: 'Recipients see their own balance, not the job total unless granted access. Try another view.',
 };
 
 function Row({ label, value, sealed }: { label: string; value: string; sealed: boolean }) {
@@ -28,17 +32,18 @@ function Row({ label, value, sealed }: { label: string; value: string; sealed: b
 }
 
 /**
- * Who-can-see-what lens over one deliberately fictional paid receipt. Values
- * change with the viewer; sealed fields are never present in the DOM, only
- * woven redaction strips. Controlled: the parent scene owns the view.
+ * Who-can-see-what lens over one deliberately fictional paid receipt. Starts
+ * with no viewer chosen so nothing is answered for the reader; after a choice
+ * the values reveal or stay sealed in place. Sealed fields are never present
+ * in the DOM, only woven redaction strips. Controlled: the scene owns the view.
  */
-export function PrivacyLens({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+export function PrivacyLens({ view, onChange }: { view: View | null; onChange: (v: View) => void }) {
   return (
     <div className={styles.lens}>
-      <div className={styles.lensBtns} role="group" aria-label="View as">
-        {VIEWS.map((v) => (
-          <button key={v} type="button" className={styles.lensBtn} aria-pressed={view === v} onClick={() => onChange(v)}>
-            {v}
+      <div className={styles.lensBtns} role="group" aria-label="View the receipt as">
+        {VIEWS.map(({ value, label }) => (
+          <button key={value} type="button" className={styles.lensBtn} aria-pressed={view === value} onClick={() => onChange(value)}>
+            {label}
           </button>
         ))}
       </div>
@@ -56,7 +61,9 @@ export function PrivacyLens({ view, onChange }: { view: View; onChange: (v: View
           <span className={styles.stamp}>VERIFIED</span>
         </div>
       </div>
-      <p className={styles.lensCaption} aria-live="polite">{CAPTIONS[view]}</p>
+      <p className={styles.lensCaption} aria-live="polite">
+        {view ? CAPTIONS[view] : 'Pick a view — watch which lines open and which stay sealed.'}
+      </p>
     </div>
   );
 }

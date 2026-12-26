@@ -348,3 +348,38 @@ body.present-mode .skipLink {
 body.present-mode main {
   min-height: 100dvh;
 }
+
+/* ── /proof scene transitions (native View Transitions) ──── */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(weft-ticket-a),
+  ::view-transition-group(weft-ticket-b) {
+    animation-duration: .42s;
+    animation-timing-function: cubic-bezier(.22,1,.36,1);
+  }
+  ::view-transition-new(weft-proof-stage) {
+    animation: weft-proof-in .44s cubic-bezier(.22,1,.36,1) both;
+  }
+  ::view-transition-old(weft-proof-stage) {
+    animation: weft-proof-out .16s ease-in both;
+  }
+  /* the seam thread travels with the direction of travel */
+  :root[data-scene-dir="back"]::view-transition-new(weft-proof-stage) { animation-name: weft-proof-in-back; }
+  :root[data-scene-dir="back"]::view-transition-old(weft-proof-stage) { animation-name: weft-proof-out-back; }
+
+  @keyframes weft-proof-in {
+    from { opacity: 0; transform: translateX(34px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes weft-proof-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateX(-22px); }
+  }
+  @keyframes weft-proof-in-back {
+    from { opacity: 0; transform: translateX(-34px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes weft-proof-out-back {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateX(22px); }
+  }
+}

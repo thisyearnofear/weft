@@ -490,8 +490,8 @@ architecture gives each audience its own surface:
 | Route | Audience | Shape |
 |---|---|---|
 | `/` | Curious visitor | The human problem — "The work is in. Who gets paid?" — one primary action |
-| `/proof` | First-time evaluator | Five scenes, one interaction each: predict, discover, experiment (+1 point across the threshold), explore the privacy lens, verify the recorded receipts |
-| `/verify` | Technical judge | Direct evidence: receipts, verdict proofs, settlement transactions, public/sealed matrix, privacy limitations, read-only verification command, unrestricted confidence playground |
+| `/proof` | First-time evaluator | Five scenes, one task each: predict, discover (answer-specific reveal), land job B on exactly 100 on the stitch ruler, find who can read the amount on the privacy lens, decide a fresh case and open the recorded receipts |
+| `/verify` | Technical judge | Four hash-linked spreads: settlements (receipts + verdict/settlement transactions), privacy & limits, the read-only check command, unrestricted confidence playground |
 | `/confidential/payroll` | Sponsor | Four-stage agreement builder: terms → builder and deadline → payout split with a live allocation strip → full review before any wallet connection or signature |
 | `/confidential/payroll/[hash]` | All participants | Outcome first; public terms & splits, privacy & access and the ciphertext inspector are deliberate secondary views, not drawers |
 | `/portfolio` | Builder/curator | Pick receipts → review full IDs and sharing implications → open the woven portfolio |
@@ -509,9 +509,9 @@ Use the two completed BSC testnet runs, not a live wait for the gateway. Keep th
 
 | Time | Beat | What the viewer sees |
 |---|---|---|
-| 0:00–0:12 | A decision | Two work orders, same contractor. Both got two yes votes in our published test cases. Why did only one pay? Hold on the two unfinished textiles. |
+| 0:00–0:12 | A decision | Two work orders, same contractor. Both got two yes votes in our published test cases. Why did only one pay? Show the two illustrated work tickets. |
 | 0:12–0:32 | The buyer's problem | A sponsor wants evidence before releasing a milestone. The contractor wants private pay, and reviewers should not see each other's onchain votes. Show the public split and the encrypted funding input. |
-| 0:32–0:53 | What changes the outcome | Make a prediction on `/proof` — the five-scene challenge. Both pass the count. Only A clears 100 affirmative points: 170 vs 10. A no vote adds zero. Press **+1 point** to move B from 99 to 100 and point out the unchanged recorded refund. |
+| 0:32–0:53 | What changes the outcome | Make a prediction on `/proof` — the five-scene challenge. Both pass the count. Only A clears 100 affirmative points: 170 vs 10. A no vote adds zero. Drag B's other yes score so the total lands on exactly 100 and point out the unchanged recorded refund — then the fresh case (Yes · 100 with two nos) which still refunds, because one yes isn't two. |
 | 0:53–1:16 | Why Zama | Follow a submitted ballot from encrypted handles through `FHE.mul`, `FHE.add`, the two comparisons and `FHE.and`. Only the resulting boolean is marked for public decryption. The KMS proof covers that output, not the quality of the reviews. |
 | 1:16–1:40 | Verify both outcomes | Match `ResultConfirmed(true)` to `Released`, then `ResultConfirmed(false)` to `Refunded` for the original sponsor. Show both explorer links on the same receipt. This was not a timeout. |
 | 1:40–2:02 | Change perspective | Show the same receipt in a fresh browser and an authorized test session. Distinguish sponsor-granted escrow access from a recipient checking their own balance. Mask private data. If live authorization is missing, show the recorded offchain result, labelled as such. |

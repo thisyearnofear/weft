@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { drawWeave } from '@/app/confidential/payroll/weave';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { EXAMPLE_SETTLEMENTS } from '@/app/confidential/payroll/ReceiptReplay';
 import { WarpMark } from '@/components/WarpMark';
-import { captureSource, track } from '@/lib/track';
 import { StitchProgress } from '@/components/StitchProgress';
 import { DecisionLoom } from './DecisionLoom';
 import { PrivacyLens, type View } from './PrivacyLens';
 import { ConfidenceRule } from './ConfidenceRule';
-import { examples, threshold } from './examples';
+import { ReceiptSwatch } from './ReceiptSwatch';
+import { JobMark } from './JobMark';
+import { caseJob, examples, threshold } from './examples';
+import { useChallengeEvents } from './useChallengeEvents';
 import styles from './proof.module.css';
 
 type Vote = { yes: boolean; score: number };
@@ -21,16 +23,42 @@ const votesOf = (ex: (typeof examples)[number]): Vote[] => [
 const OPTIONS = ['A only', 'B only', 'Both', 'Neither'] as const;
 type Guess = (typeof OPTIONS)[number];
 const FEEDBACK: Record<Guess, string> = {
-  'A only': 'Exactly. Both got two yes votes, but only A reached 100 points.',
-  'B only': 'B’s 90 was a no. Only the two yes scores count.',
+  'A only': 'Exactly. A cleared 100 with 170 points. B had just 10.',
+  'B only': 'B’s 90 was a no. Only the two yes scores count — 10 points.',
   Both: 'Both had two approvals. B’s approvals were worth just 10 points.',
-  Neither: 'A’s no didn’t cancel its approvals. The two yes scores added up to 170.',
+  Neither: 'A’s no didn’t cancel its approvals. The two yes scores made 170.',
 };
 
 const SCENE_COUNT = 5;
 const SHARE_URL = 'https://weft.persidian.com/proof';
 
-/** Three hand-drawn reviewer portraits — reused across both jobs. */
+const ROLES = ['I do the work', 'I hire', 'I review', 'Just curious'] as const;
+type Role = (typeof ROLES)[number];
+const ROLE_PROMPTS: Record<Role, string> = {
+  'I do the work': 'What proof would you need before starting?',
+  'I hire': 'What would make you comfortable funding this?',
+  'I review': 'What evidence would change your vote?',
+  'Just curious': 'Which part took a second read?',
+};
+
+let lastTransition: unknown;
+
+/** Route a scene change through the native View Transitions API when available. */
+function changeScene(dir: 'fwd' | 'back', fn: () => void) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    fn();
+    return;
+  }
+  const root = document.documentElement;
+  root.dataset.sceneDir = dir;
+  const t = document.startViewTransition(() => flushSync(fn));
+  lastTransition = t;
+  void t.finished.finally(() => {
+    if (lastTransition === t) delete root.dataset.sceneDir;
+  });
+}
+
+/** Three hand-drawn reviewer portraits — reused across the jobs. */
 function ReviewerFace({ variant }: { variant: number }) {
   return (
     <svg viewBox="0 0 44 52" className={styles.face} aria-hidden="true">
@@ -83,7 +111,7 @@ function ReviewerFace({ variant }: { variant: number }) {
   );
 }
 
-/** One reviewer's sealed card: portrait, vote, measuring thread. */
+/** One reviewer's line on a ticket: portrait, vote, measuring thread. */
 function ReviewerCard({ vote, variant }: { vote: Vote; variant: number }) {
   return (
     <div className={styles.reviewer}>
@@ -99,73 +127,102 @@ function ReviewerCard({ vote, variant }: { vote: Vote; variant: number }) {
   );
 }
 
-/** A 840×440 woven receipt sample; mounts only when its scene is shown. */
-function ReceiptSwatch({ hash, phase }: { hash: string; phase: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    drawWeave(c, { hash, ballots: 3, phase, resultConfirmed: phase === 'released' || phase === 'refunded' });
-  }, [hash, phase]);
-  return <canvas ref={ref} width={840} height={440} className={styles.swatch} aria-hidden="true" />;
+/** Physical work ticket head: cobalt serial letter, job name, engraved mark. */
+function TicketHead({ jobKey, name }: { jobKey: 'A' | 'B' | 'C'; name: string }) {
+  return (
+    <header className={styles.ticketHead}>
+      <span className={styles.serial} aria-hidden="true">{jobKey}</span>
+      <div className={styles.ticketNames}>
+        <span className={styles.serialNo} aria-hidden="true">Job</span>
+        <h2 className={styles.ticketName}><span className={styles.srOnly}>Job {jobKey}: </span>{name}</h2>
+      </div>
+      <JobMark job={jobKey} />
+    </header>
+  );
 }
 
 /**
  * The decision challenge as a five-scene lesson: predict, reveal, experiment,
- * privacy, proof. One scene on stage at a time — no drawers, no timers.
+ * privacy, decide. One scene on stage at a time — no drawers, no timers.
  */
 export function DecisionChallenge() {
   const [step, setStep] = useState(1);
   const [guess, setGuess] = useState<Guess | null>(null);
-  const [added, setAdded] = useState(false);
-  const [view, setView] = useState<View>('Public');
+  const [score, setScore] = useState<number>(examples[1].yes[0]);
+  const [view, setView] = useState<View | null>(null);
+  const [found, setFound] = useState(false);
+  const [verdict, setVerdict] = useState<'pay' | 'refund' | null>(null);
   const [feedbackMode, setFeedbackMode] = useState(false);
+  const [role, setRole] = useState<Role | null>(null);
   const [feedback, setFeedback] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [copyOut, setCopyOut] = useState('');
   const [copied, setCopied] = useState('');
 
+  const total = score + examples[1].yes[1];
+  const needed = threshold - examples[1].yes[1];
+  // thumb is 46px wide: position value n along the real travel range
+  const sliderAt = (n: number) => `calc(23px + (100% - 46px) * ${(n - 1) / 99})`;
+
+  const record = useChallengeEvents();
+
+  const changeScore = (n: number) => {
+    const value = Math.max(1, Math.min(100, n));
+    setScore(value);
+    if (value + examples[1].yes[1] >= threshold) record('proof_point_added');
+  };
+  const explore = (v: View) => { record('proof_lens', v); setView(v); if (v === 'Sponsor') setFound(true); };
+
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const addRef = useRef<HTMLButtonElement>(null);
-  const firstOptRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLTextAreaElement>(null);
   const mounted = useRef(false);
-  const completedRef = useRef(false);
 
-  // channel attribution for shared links (?src=) — session-only, first touch
-  useEffect(() => { captureSource(); }, []);
-
-  // one completion event per page load when scene 5 is first reached
-  useEffect(() => {
-    if (step === 5 && !completedRef.current) {
-      completedRef.current = true;
-      track('proof_complete');
-    }
-  }, [step]);
-
-  // Focus the scene title and return to the top on scene change (not on mount).
+  // Focus the scene title and return to the top on scene, verdict and
+  // feedback-view changes (not on mount).
   useEffect(() => {
     if (!mounted.current) { mounted.current = true; return; }
     titleRef.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [step, feedbackMode]);
+  }, [step, feedbackMode, verdict]);
 
-  const restart = () => {
-    setGuess(null);
-    setAdded(false);
-    setView('Public');
-    setFeedbackMode(false);
+  const resetDownstream = () => {
+    setScore(examples[1].yes[0]);
+    setView(null);
+    setFound(false);
+    setVerdict(null);
+    setRole(null);
     setFeedback('');
-    setFeedbackMsg('');
-    setCopied('');
-    setStep(1);
-    requestAnimationFrame(() => firstOptRef.current?.querySelector('button')?.focus());
+    setCopyOut('');
   };
 
-  const go = (n: number) => { setCopied(''); setFeedbackMsg(''); setStep(n); };
+  const restart = () => {
+    changeScene('back', () => {
+      setGuess(null);
+      resetDownstream();
+      setFeedbackMode(false);
+      setFeedbackMsg('');
+      setCopied('');
+      setStep(1);
+    });
+  };
+
+  const choose = (o: Guess) => {
+    record('proof_answer', o);
+    changeScene('fwd', () => {
+      setGuess(o);
+      resetDownstream();
+      setCopied('');
+      setFeedbackMsg('');
+      setStep(2);
+    });
+  };
+
+  const go = (n: number) => { changeScene('fwd', () => { setCopied(''); setFeedbackMsg(''); setStep(n); }); };
 
   const back = () => {
-    if (feedbackMode) { setFeedbackMode(false); return; }
-    if (step > 1) go(step - 1);
+    if (feedbackMode) { changeScene('back', () => setFeedbackMode(false)); return; }
+    if (verdict) { changeScene('back', () => { setVerdict(null); setCopied(''); }); return; }
+    if (step > 1) changeScene('back', () => setStep(step - 1));
   };
 
   const copyLink = async () => {
@@ -175,22 +232,28 @@ export function DecisionChallenge() {
     } catch {
       setCopied(SHARE_URL);
     }
-    track('proof_copy_link');
+    record('proof_copy_link');
   };
 
   const copyFeedback = async () => {
     const text = feedback.trim();
     if (!text) return;
+    const note = `${role ? `${role}: ` : ''}${text}`;
     setFeedbackMsg('');
+    setCopyOut('');
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(note);
       setFeedbackMsg('Copied — paste it where you found Weft.');
     } catch {
-      setFeedbackMsg('Clipboard was blocked — your note is selected. Copy it manually.');
-      feedbackRef.current?.focus();
-      feedbackRef.current?.select();
+      setFeedbackMsg('Clipboard was blocked — the note below holds the full text. Copy it manually.');
+      setCopyOut(note);
     }
-    track('proof_feedback_copy');
+    record('proof_feedback_copy');
+  };
+
+  const decide = (choice: 'pay' | 'refund') => {
+    record('proof_complete', choice);
+    changeScene('fwd', () => setVerdict(choice));
   };
 
   const sceneTitle = (node: React.ReactNode) => (
@@ -205,7 +268,7 @@ export function DecisionChallenge() {
         <a href="/" className={styles.brand} aria-label="Weft — exit challenge"><WarpMark /><b>Weft</b></a>
         <StitchProgress step={step} total={SCENE_COUNT} />
         <nav className={styles.topNav}>
-          {step > 1 && <button type="button" className={styles.backBtn} onClick={back}>Back</button>}
+          {(step > 1 || feedbackMode || verdict) && <button type="button" className={styles.backBtn} onClick={back}>Back</button>}
           <a href="/verify" target="_blank" rel="noreferrer" className={styles.verifyLink}>Verify ↗</a>
         </nav>
       </header>
@@ -215,24 +278,29 @@ export function DecisionChallenge() {
         {/* ---------- scene 1 · predict ---------- */}
         {step === 1 && (
           <section key="s1" aria-label="Predict">
-            {sceneTitle(<>Two jobs. <span className={styles.line}>Two yes votes each.</span> <em>Which pays out?</em></>)}
-            <p className={styles.sceneLede}>A developer finished two checkout jobs. To get paid, each needs at least two yes votes worth <b>{threshold} points</b> or more.</p>
-            <div className={styles.jobs}>
+            {sceneTitle(<>It’s payday. <em>Which job pays?</em></>)}
+            <p className={styles.sceneLede}>
+              Your team built two features for a shop. Reviewers vote and rate
+              their confidence. Each job needs at least <b>two yes
+              votes</b> worth <b>{threshold} points</b> or more combined.
+            </p>
+            <div className={styles.tickets}>
               {examples.map((ex) => (
-                <section key={ex.key} className={styles.job}>
-                  <h2 className={styles.jobTitle}>Job {ex.key}</h2>
+                <section key={ex.key} className={`${styles.ticket} ${ex.key === 'A' ? styles.ticketA : styles.ticketB}`}>
+                  <TicketHead jobKey={ex.key} name={ex.name} />
                   <div className={styles.reviewers}>
                     {votesOf(ex).map((v, i) => <ReviewerCard key={i} vote={v} variant={i} />)}
                   </div>
                 </section>
               ))}
             </div>
-            <p className={styles.disclosure}>Test tokens · No wallet · Scripted scores, not decrypted votes</p>
-            <div className={styles.options} role="group" aria-label="Your prediction" ref={firstOptRef}>
+            <p className={styles.disclosure}>Example jobs & scores · No wallet or real money</p>
+            <div className={styles.options} role="group" aria-label="Your prediction">
               {OPTIONS.map((o) => (
-                <button key={o} type="button" className={styles.optBtn} onClick={() => { track('proof_answer', { guess: o }); setGuess(o); setAdded(false); setView('Public'); go(2); }}>{o}</button>
+                <button key={o} type="button" className={styles.optBtn} onClick={() => choose(o)}>{o}</button>
               ))}
             </div>
+            <p className={styles.countNote}>We count choices, not names.</p>
           </section>
         )}
 
@@ -241,52 +309,81 @@ export function DecisionChallenge() {
           <section key="s2" aria-label="The recorded result">
             {sceneTitle('Only A paid.')}
             <p className={styles.sceneLede}>{FEEDBACK[guess]}</p>
-            <div className={styles.jobs} aria-label="Recorded outcomes">
+            <div className={styles.tickets} aria-label="Recorded outcomes">
               {examples.map((ex) => {
                 const paid = EXAMPLE_SETTLEMENTS[ex.hash].phase === 'released';
                 return (
-                  <section key={ex.key} className={styles.job}>
-                    <h2 className={styles.jobTitle}>Job {ex.key}</h2>
-                    <span className={styles.jobStamp} data-paid={paid}>{paid ? 'Paid → team' : 'Refunded → client'}</span>
-                    <ConfidenceRule scores={ex.yes} />
+                  <section key={ex.key} className={`${styles.ticket} ${ex.key === 'A' ? styles.ticketA : styles.ticketB}`}>
+                    <TicketHead jobKey={ex.key} name={ex.name} />
+                    <div className={styles.tally}>
+                      {ex.yes.map((s, i) => (
+                        <p key={i} className={styles.tallyYes}>
+                          <span className={styles.threadSwatch} style={{ width: `${Math.max(10, s / 2)}px` }} aria-hidden="true" />
+                          Yes · {s}
+                        </p>
+                      ))}
+                      {votesOf(ex).filter((v) => !v.yes).map((v, i) => (
+                        <p key={`n${i}`} className={styles.tallyNo}><s>No · {v.score}</s> → 0</p>
+                      ))}
+                    </div>
+                    <ConfidenceRule scores={ex.yes} className={styles.ruleLarge} />
+                    <span className={styles.jobStamp} data-paid={paid}>{paid ? 'Paid to your team' : 'Client refunded'}</span>
                   </section>
                 );
               })}
             </div>
-            <p className={styles.caption}>Recorded on BSC testnet · Scores are published test inputs.</p>
-            <button type="button" className={styles.ctaBtn} onClick={() => go(3)}>What if B scored 99? →</button>
+            <p className={styles.caption}>Recorded on BSC testnet · Scores are scripted inputs, not decrypted votes.</p>
+            <button type="button" className={styles.ctaBtn} onClick={() => go(3)}>Try changing job B →</button>
           </section>
         )}
 
-        {/* ---------- scene 3 · experiment ---------- */}
+        {/* ---------- scene 3 · land on the line ---------- */}
         {step === 3 && (
-          <section key="s3" aria-label="Try one more point">
-            {sceneTitle('Can one point change the result?')}
-            <p className={styles.caption}>Simulation · Job B · Not a transaction</p>
-            {(() => { const points = added ? threshold : threshold - 1; return (
-            <div className={styles.instrument} data-paid={added}>
-              <div className={styles.readout} role="status" aria-atomic="true">
-                <span><b key={points}>{points}</b> / {threshold} needed</span>
-                <strong key={String(added)}>{added ? 'Would pay' : 'Would refund'}</strong>
+          <section key="s3" aria-label="Land on exactly 100">
+            {sceneTitle('Can you get B paid?')}
+            <p className={styles.sceneLede}>
+              Two reviewers said yes. One gave <b>{examples[1].yes[1]} points</b>.
+              Move the other score to land on <b>exactly {threshold}</b> in total.
+            </p>
+            <p className={styles.caption}>Simulation · B was refunded on testnet</p>
+            <div className={`${styles.instrument} ${styles.ticketB}`} data-paid={total >= threshold}>
+              <div className={styles.readout}>
+                <span className={styles.equation}>
+                  <b>{score}</b> <i>+</i> {examples[1].yes[1]} <i>=</i> <b className={styles.totalNum}>{total}</b>
+                </span>
+                <strong key={total >= threshold ? 'pay' : 'refund'}>{total >= threshold ? 'Would pay' : 'Would refund'}</strong>
               </div>
-              <div className={styles.tape} aria-hidden="true">
-                {Array.from({ length: 10 }, (_, i) => <span key={i} className={styles.ten} />)}
+              <div className={styles.simWrap}>
+                <input
+                  type="range" min={1} max={100} step={1} value={score}
+                  className={styles.simRange}
+                  style={{ '--fill': sliderAt(score) } as CSSProperties}
+                  aria-label="Job B’s other yes score"
+                  aria-valuetext={`${score} points, total ${total} of ${threshold}`}
+                  onChange={(e) => changeScore(Number(e.target.value))}
+                />
+                <span className={styles.simNotch} style={{ left: sliderAt(needed) }} aria-hidden="true" />
+                <div className={styles.simEnds} aria-hidden="true"><span>1</span><span>100</span></div>
               </div>
-              <p className={styles.tallyLine}>Two yes votes: <b>{points - 5}</b> + 5</p>
+              <div className={styles.steppers} role="group" aria-label="Adjust the score by one">
+                <button type="button" className={styles.stepBtn} disabled={score <= 1} onClick={() => changeScore(score - 1)} aria-label="One point less">−1</button>
+                <button type="button" className={styles.stepBtn} disabled={score >= 100} onClick={() => changeScore(score + 1)} aria-label="One point more">+1</button>
+                <button type="button" className={styles.linkBtn} onClick={() => setScore(examples[1].yes[0])}>Reset</button>
+              </div>
+              <div className={styles.endRun} data-paid={total >= threshold} aria-hidden="true">
+                <span>client</span><span className={styles.endRunThread} /><span>team</span>
+              </div>
+              <p className={styles.distance} role="status">
+                {total === threshold
+                  ? `Exactly. At ${threshold - 1} the client gets a refund. At ${threshold} your team gets paid.`
+                  : total < threshold
+                    ? `${threshold - total} short`
+                    : `Pays. Lower by ${total - threshold} to find the minimum.`}
+              </p>
             </div>
-            ); })()}
-            <p className={styles.hint}>Job B was refunded with 10 points. This only changes the example.</p>
             <div className={styles.actionRow}>
-              <button
-                type="button" className={`${styles.ctaBtn} ${styles.pointBtn}`} ref={addRef}
-                onClick={() => { if (added) { go(4); } else { setAdded(true); track('proof_point_added'); } }}
-              >
-                {added ? 'Who can see the votes? →' : '+1 point'}
-              </button>
-              {added && (
-                <button type="button" className={styles.linkBtn}
-                  onClick={() => { setAdded(false); requestAnimationFrame(() => addRef.current?.focus()); }}
-                >Undo</button>
+              {total === threshold && (
+                <button type="button" className={styles.ctaBtn} onClick={() => go(4)}>Who can see the payment? →</button>
               )}
             </div>
           </section>
@@ -294,45 +391,77 @@ export function DecisionChallenge() {
 
         {/* ---------- scene 4 · privacy ---------- */}
         {step === 4 && (
-          <section key="s4" aria-label="Who can see what">
-            {sceneTitle('Who can see my vote?')}
-            <p className={styles.sceneLede}>The verdict is public. Individual votes stay sealed.</p>
+          <section key="s4" className={styles.privacyScene} aria-label="Who sees the amount">
+            {sceneTitle(<>Who sees the <em>amount?</em></>)}
+            <p className={styles.sceneLede}>
+              Find who can see the money set aside without asking for access.
+            </p>
             <div className={styles.privacyGrid}>
-              <DecisionLoom />
-              <PrivacyLens view={view} onChange={setView} />
+              <div className={styles.ticketB}><DecisionLoom /></div>
+              <PrivacyLens view={view} onChange={explore} />
             </div>
-            <button type="button" className={styles.ctaBtn} onClick={() => go(5)}>See the real receipts →</button>
+            {found && (
+              <button type="button" className={styles.ctaBtn}
+                onClick={() => { record('proof_case'); go(5); }}
+              >One last job →</button>
+            )}
           </section>
         )}
 
-        {/* ---------- scene 5 · proof ---------- */}
-        {step === 5 && !feedbackMode && (
-          <section key="s5" aria-label="The recorded receipts">
-            {sceneTitle('Two recorded decisions.')}
-            <p className={styles.caption}>BSC testnet · Test tokens</p>
+        {/* ---------- scene 5 · decide ---------- */}
+        {step === 5 && !feedbackMode && !verdict && (
+          <section key="s5" aria-label="One last job">
+            {sceneTitle(<>One reviewer is certain. <em>Enough to pay?</em></>)}
+            <p className={styles.caption}>Simulation · Not a recorded job</p>
+            <section className={`${styles.ticket} ${styles.ticketCase}`}>
+              <TicketHead jobKey={caseJob.key} name={caseJob.name} />
+              <div className={styles.reviewers}>
+                {[...caseJob.yes.map((score) => ({ yes: true, score })), ...caseJob.no.map((score) => ({ yes: false, score }))]
+                  .map((v, i) => <ReviewerCard key={i} vote={v} variant={i} />)}
+              </div>
+            </section>
+            <div className={styles.options} role="group" aria-label="Your decision">
+              <button type="button" className={styles.optBtn} onClick={() => decide('pay')}>Pay the team</button>
+              <button type="button" className={styles.optBtn} onClick={() => decide('refund')}>Refund the client</button>
+            </div>
+          </section>
+        )}
+
+        {/* ---------- scene 5 · result ---------- */}
+        {step === 5 && verdict && !feedbackMode && (
+          <section key="s5-result" aria-label="The result">
+            {sceneTitle(<>The client gets <em>a refund.</em></>)}
+            <p className={styles.sceneLede}>
+              <b>{verdict === 'refund' ? 'Right.' : 'Not quite.'}</b> Job C
+              reached {threshold} points, but it still needed a second yes.
+            </p>
+            <p className={styles.disclosure}>Recorded A & B · BSC testnet · Test tokens</p>
             <div className={styles.receiptPair}>
               {examples.map((ex) => {
                 const settled = EXAMPLE_SETTLEMENTS[ex.hash];
                 const paid = settled.phase === 'released';
                 return (
-                  <a key={ex.key} className={styles.receiptCard} href={`/confidential/payroll/${ex.hash}`} target="_blank" rel="noreferrer">
+                  <a key={ex.key} className={`${styles.receiptCard} ${ex.key === 'A' ? styles.ticketA : styles.ticketB}`}
+                    href={`/confidential/payroll/${ex.hash}`} target="_blank" rel="noreferrer">
                     <ReceiptSwatch hash={ex.hash} phase={settled.phase} />
-                    <span className={styles.receiptCardLabel}>Job {ex.key} · {paid ? 'Paid → team' : 'Refunded → client'} ↗</span>
+                    <span className={styles.receiptCardLabel}>Job {ex.key} · {paid ? 'Team paid' : 'Client refunded'} ↗</span>
                   </a>
                 );
               })}
             </div>
-            <a href="/verify#receipts" target="_blank" rel="noreferrer" className={styles.ctaLink}>Inspect the proof →</a>
-            <div className={styles.completionStamp} aria-label="Completion stamp: the loom keeps score">the loom keeps score</div>
+            <div className={styles.actionRow}>
+              <a href="/verify#receipts" target="_blank" rel="noreferrer" className={styles.ctaLink}>Inspect the proof →</a>
+              <div className={styles.completionStamp} aria-label="Completion stamp: the loom keeps score">the loom keeps score</div>
+            </div>
             <p className={styles.stampHint}>
-              You reached the end. If someone sent you here, reply with this
-              phrase where you found it — that’s how we know the loom worked.
+              You reached the end. If you share your stamp, tell us which
+              decision surprised you.
             </p>
             <p className={styles.subLinks}>
               <a href="/confidential/payroll#create" target="_blank" rel="noreferrer">Create work order</a>
               <button type="button" className={styles.linkBtn} onClick={restart}>Restart</button>
               <button type="button" className={styles.linkBtn} onClick={() => void copyLink()}>Copy link</button>
-              <button type="button" className={styles.linkBtn} onClick={() => setFeedbackMode(true)}>Give feedback</button>
+              <button type="button" className={styles.linkBtn} onClick={() => changeScene('fwd', () => setFeedbackMode(true))}>Give feedback</button>
             </p>
             {copied && (
               <span role="status" className={styles.urlLine}>
@@ -342,25 +471,40 @@ export function DecisionChallenge() {
           </section>
         )}
 
-        {/* ---------- scene 5 · feedback replacement view ---------- */}
+        {/* ---------- scene 5 · feedback view ---------- */}
         {step === 5 && feedbackMode && (
           <section key="s5f" aria-label="Give feedback">
             {sceneTitle('Would you trust this for your next job?')}
-            <p className={styles.sceneLede}>What would you need before using this as a contractor or client?</p>
-            <label className={styles.feedLabel} htmlFor="proof-feedback">Your note — stays on this device</label>
+            <p className={styles.sceneLede}>Your words stay here. Copy your note to share it yourself.</p>
+            <div className={styles.roleRow} role="group" aria-label="You are — optional">
+              {ROLES.map((r) => (
+                <button key={r} type="button" className={styles.roleBtn}
+                  aria-pressed={role === r}
+                  onClick={() => { setRole(role === r ? null : r); setFeedbackMsg(''); setCopyOut(''); }}
+                >{r}</button>
+              ))}
+            </div>
+            <label className={styles.feedLabel} htmlFor="proof-feedback">
+              {role ? ROLE_PROMPTS[role] : 'Pick who you are — or just write.'}
+            </label>
             <textarea
               id="proof-feedback" ref={feedbackRef} className={styles.feedArea}
               maxLength={500} value={feedback} spellCheck={false} autoComplete="off"
-              onChange={(e) => { setFeedback(e.target.value); setFeedbackMsg(''); }}
+              onChange={(e) => { setFeedback(e.target.value); setFeedbackMsg(''); setCopyOut(''); }}
             />
+            {role && <p className={styles.copyPreview}>Copies as “{role}:” + your note.</p>}
             <div className={styles.actionRow}>
               <button type="button" className={styles.ctaBtn} disabled={!feedback.trim()} onClick={() => void copyFeedback()}>Copy feedback</button>
             </div>
             {feedbackMsg && <span role="status" className={styles.feedMsg}>{feedbackMsg}</span>}
-            <p className={styles.hint}>
-              Nothing is sent here. Copy your note and paste it where you found
-              Weft. Leave out client names and payment details.
-            </p>
+            {copyOut && (
+              <textarea
+                readOnly className={styles.feedArea} value={copyOut}
+                aria-label="Your note — copy it manually"
+                ref={(t) => t?.select()}
+              />
+            )}
+            <p className={styles.hint}>Leave out client names and payment details.</p>
           </section>
         )}
       </div>
